@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Analysis Report: QR-Based Table and Order Management System with AI Dish Advisor for Restaurants</title><style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#57606a;--line:#d0d7de;--head:#f6f8fa;--accent:#0b5cad}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9da7b3;--line:#30363d;--head:#161b22;--accent:#58a6ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:940px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.8rem;border-bottom:3px solid var(--accent);padding-bottom:.4em;margin-top:0}
+h2{font-size:1.4rem;margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.25em;color:var(--accent)}
+h3{font-size:1.15rem;margin-top:1.6em}
+h4{font-size:1rem;margin-top:1.6em;color:var(--muted)}
+a{color:var(--accent)}
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--head)}
+tbody tr:nth-child(even){background:var(--head)}
+td:nth-child(2){min-width:9em}
+pre{background:var(--head);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;font-size:.82rem;line-height:1.35}
+pre.wf{display:block;width:fit-content;max-width:100%;line-height:1.2;font-variant-ligatures:none}
+code{font-family:Consolas,"Cascadia Mono","SF Mono",Menlo,"DejaVu Sans Mono",FreeMono,monospace}
+ul,ol{padding-left:1.4em}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;margin:1em 0}
+.diagram svg{max-width:100%;height:auto}
+@media print{main{max-width:none;padding:0}h2{break-after:avoid}table,pre,.diagram{break-inside:avoid}}
+</style></head><body><main>
+<h1 id="analysis-report-qr-based-table-and-order-management-system-with-ai-dish-advisor-for-restaurants">Analysis Report: QR-Based Table and Order Management System with AI Dish Advisor for Restaurants</h1>
+<p>Môn: Nhập môn Công nghệ phần mềm. Tài liệu: Phân tích yêu cầu.</p>
+<p><strong>Mục lục</strong></p>
+<ul>
+<li><a href="#1-bảng-đánh-giá-thành-viên">1. Bảng đánh giá thành viên</a></li>
+<li><a href="#2-mô-tả-bài-toán">2. Mô tả bài toán</a></li>
+<li><a href="#3-tổng-quan-yêu-cầu">3. Tổng quan yêu cầu</a></li>
+<li><a href="#31-danh-sách-các-stakeholder">3.1. Danh sách các stakeholder</a></li>
+<li><a href="#32-danh-sách-yêu-cầu">3.2. Danh sách yêu cầu</a></li>
+<li><a href="#4-đặc-tả-yêu-cầu">4. Đặc tả yêu cầu</a></li>
+<li><a href="#41-sơ-đồ-use-case">4.1. Sơ đồ Use Case</a></li>
+<li><a href="#42-đặc-tả-use-case">4.2. Đặc tả Use Case</a></li>
+<li><a href="#5-bản-mẫu-prototype">5. Bản mẫu (Prototype)</a></li>
+<li><a href="#51-màn-hình-của-khách">5.1. Màn hình của khách</a></li>
+<li><a href="#52-màn-hình-của-nhân-viên">5.2. Màn hình của nhân viên</a></li>
+</ul>
+<h2 id="1-bảng-đánh-giá-thành-viên">1. Bảng đánh giá thành viên</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>MSSV</th>
+<th>Họ tên</th>
+<th>% đóng góp (tối đa 100%)</th>
+<th>Chữ ký</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24120349</td>
+<td>Bùi Tấn Kiên</td>
+<td>100%</td>
+<td>Kiên</td>
+</tr>
+<tr>
+<td>24120258</td>
+<td>Nguyễn Hoàng Kỳ Anh</td>
+<td>100%</td>
+<td>Anh</td>
+</tr>
+<tr>
+<td>24120407</td>
+<td>Nguyễn Dương Hoàng Phi</td>
+<td>100%</td>
+<td>Phi</td>
+</tr>
+<tr>
+<td>24120314</td>
+<td>Nguyễn Minh Hoàng</td>
+<td>100%</td>
+<td>Hoàng</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-mô-tả-bài-toán">2. Mô tả bài toán</h2>
+<p>Ở các quán ăn nhỏ, nhân viên thường ghi order ra giấy rồi chạy xuống bếp. Cách này hay ghi sai hoặc thất lạc đơn, bếp không biết đơn nào đến trước, và khách muốn gọi thêm món thì phải đợi nhân viên rảnh. Giờ đông khách thì quán thiếu người nên tình trạng còn tệ hơn. Khách mới đến lần đầu thường khó chọn món khi thực đơn dài mà không ai tư vấn, còn khách nước ngoài thì không đọc được thực đơn chỉ có tiếng Việt.</p>
+<p>Nhóm xây dựng một web app quản lý bàn và gọi món bằng mã QR cho một quán ăn. Quy trình nghiệp vụ như sau:</p>
+<ol>
+<li>Khách ngồi vào bàn. Thu ngân mở bàn trên hệ thống, hệ thống tạo một phiên phục vụ và một mã truy cập 6 chữ số cho bàn đó. Thu ngân đưa mã cho khách.</li>
+<li>Khách quét mã QR dán trên bàn và xem thực đơn bằng tiếng Việt hoặc tiếng Anh. Việc xem thực đơn không cần mã. Muốn gọi món, khách nhập mã của bàn. Cả nhóm khách ngồi cùng bàn dùng chung mã nên cùng gọi vào một phiên và thấy món của cả bàn. Người ngoài không có mã thì không gọi món được.</li>
+<li>Khách chọn món, ghi chú riêng cho từng món (ví dụ ít cay, không hành) và gửi đơn. Đơn hiện ngay trên màn hình bếp, ghi chú nằm cạnh món. Khách có thể gọi thêm nhiều lần và theo dõi món đang chờ, đang làm hay đã xong.</li>
+<li>Khách chưa biết chọn gì có thể khai báo khẩu vị để AI gợi ý món trong thực đơn, hoặc hỏi AI về một món chưa biết. AI chỉ dựa trên dữ liệu món do quản lý nhập. Nếu AI lỗi, hệ thống gợi ý bằng bộ lọc đơn giản và việc gọi món vẫn bình thường.</li>
+<li>Ăn xong, khách bấm chốt đơn. Từ lúc này bàn không gọi thêm được nữa. Hệ thống gộp các món chưa huỷ thành một hoá đơn tính theo giá lúc đặt. Khách chọn trả tiền mặt hoặc chuyển khoản. Với chuyển khoản, hệ thống hiện mã QR ngân hàng có sẵn số tiền và mã hoá đơn.</li>
+<li>Thu ngân kiểm tra đã nhận tiền rồi bấm xác nhận. Hệ thống đóng phiên, xoá mã cũ và đưa bàn về trạng thái Trống để đón khách mới. Trước khi xác nhận, nếu khách muốn gọi thêm, thu ngân có thể mở lại phiên.</li>
+<li>Quản lý lo thực đơn (món, giá, mô tả theo từng ngôn ngữ), bàn và mã QR, tài khoản nhận tiền và tài khoản nhân viên.</li>
+</ol>
+<p><strong>Vòng đời các đối tượng chính</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Đối tượng</th>
+<th>Trạng thái</th>
+<th>Chuyển trạng thái</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bàn</td>
+<td>Trống, Đang phục vụ, Chờ thanh toán, Ngừng sử dụng</td>
+<td>Trống sang Đang phục vụ khi thu ngân mở bàn. Đang phục vụ sang Chờ thanh toán khi khách chốt đơn. Chờ thanh toán sang Trống khi thu ngân xác nhận đã nhận tiền. Chờ thanh toán về Đang phục vụ khi thu ngân mở lại phiên. Trống sang Ngừng sử dụng khi quản lý xoá bàn đã từng có hoá đơn; bàn Ngừng sử dụng không mở lại được.</td>
+</tr>
+<tr>
+<td>Phiên</td>
+<td>Đang phục vụ, Đã chốt, Đã đóng</td>
+<td>Tạo ở Đang phục vụ. Sang Đã chốt khi khách chốt đơn. Sang Đã đóng khi thanh toán xong. Từ Đã chốt có thể về Đang phục vụ nếu mở lại.</td>
+</tr>
+<tr>
+<td>Món trong đơn</td>
+<td>Chờ, Đang làm, Xong, Huỷ</td>
+<td>Chờ sang Đang làm sang Xong. Món Xong có thể về Đang làm khi bấm nhầm, trong vòng 10 phút. Chỉ món ở Chờ mới sang Huỷ được.</td>
+</tr>
+<tr>
+<td>Hoá đơn</td>
+<td>Chờ thanh toán, Đã thanh toán, Đã huỷ</td>
+<td>Tạo ở Chờ thanh toán khi chốt đơn. Sang Đã thanh toán khi thu ngân xác nhận. Sang Đã huỷ khi phiên được mở lại.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Môi trường hoạt động</strong></p>
+<ul>
+<li>Khách dùng trình duyệt trên điện thoại (Chrome, Safari), không cần cài ứng dụng.</li>
+<li>Nhân viên dùng trình duyệt trên máy tính bảng hoặc máy tính ở bếp, quầy thu ngân và máy của quản lý.</li>
+<li>Server chạy trên máy chủ Windows (Windows Server), có kết nối Internet để gọi dịch vụ AI.</li>
+<li>Quán dùng Wi-Fi ổn định. Phạm vi là một quán, một chi nhánh.</li>
+</ul>
+<p><strong>Ràng buộc thiết kế và triển khai</strong></p>
+<ul>
+<li>Web app, ưu tiên hiển thị tốt trên điện thoại.</li>
+<li>Frontend dùng React, backend dùng Node.js (Express), cơ sở dữ liệu PostgreSQL. Đơn mới và trạng thái món cập nhật thời gian thực bằng WebSocket (Socket.IO).</li>
+<li>Thanh toán bằng tiền mặt hoặc chuyển khoản. QR chuyển khoản theo chuẩn VietQR. Nhóm không tích hợp cổng thanh toán và không tự đối soát với ngân hàng, nên thu ngân xác nhận đã nhận tiền bằng tay.</li>
+<li>AI dùng mô hình ngôn ngữ lớn (LLM) qua API bên ngoài. API key chỉ lưu ở server.</li>
+<li>Giao diện khách và thực đơn có tiếng Việt và tiếng Anh. Giao diện nhân viên chỉ có tiếng Việt.</li>
+<li>Tài liệu viết bằng markdown kèm html, mã nguồn quản lý bằng Git.</li>
+</ul>
+<p><strong>Ngoài phạm vi:</strong> quản lý kho, nhân sự và lương, đặt bàn trước, giao hàng, khuyến mãi, thống kê doanh thu, tự động đối soát thanh toán, huấn luyện mô hình AI riêng, ngôn ngữ ngoài tiếng Việt và tiếng Anh, tài khoản khách hàng, ứng dụng mobile riêng.</p>
+<h2 id="3-tổng-quan-yêu-cầu">3. Tổng quan yêu cầu</h2>
+<h3 id="31-danh-sách-các-stakeholder">3.1. Danh sách các stakeholder</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>STT</th>
+<th>Stakeholder</th>
+<th>Mô tả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Khách</td>
+<td>Người ăn tại quán. Quét QR, nhập mã bàn, gọi món, hỏi AI, chốt đơn và thanh toán. Cần thao tác nhanh, không phải cài ứng dụng, món lên đúng yêu cầu và tiền đúng.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Thu ngân</td>
+<td>Mở bàn, đưa mã cho khách, xác nhận đã nhận tiền, đóng bàn, có thể huỷ món và mở lại phiên. Cần biết rõ bàn nào đang chờ thanh toán.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Nhân viên bếp</td>
+<td>Nhận đơn, đọc ghi chú của khách, đổi trạng thái món, báo hết món. Cần thấy đơn đúng thứ tự và không bỏ sót ghi chú.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Quản lý (chủ quán)</td>
+<td>Quản lý thực đơn, giá, bàn, mã QR, tài khoản nhận tiền và tài khoản nhân viên. Chịu trách nhiệm vận hành và dữ liệu của quán.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Dịch vụ AI</td>
+<td>Hệ thống bên ngoài (nhà cung cấp mô hình ngôn ngữ lớn). Nhận yêu cầu gợi ý và hỏi đáp qua API, trả về kết quả. Tính phí theo lượt dùng và cần Internet.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ngân hàng của quán</td>
+<td>Hệ thống bên ngoài nhận tiền chuyển khoản. Không kết nối với phần mềm, thu ngân đối chiếu thủ công.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Nhóm phát triển</td>
+<td>Phân tích, thiết kế, cài đặt, kiểm thử và triển khai hệ thống.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Giảng viên</td>
+<td>Đánh giá tài liệu và sản phẩm của môn học.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-danh-sách-yêu-cầu">3.2. Danh sách yêu cầu</h3>
+<h4 id="321-đặc-tả-yêu-cầu-chức-năng">3.2.1. Đặc tả yêu cầu chức năng</h4>
+<p>Các yêu cầu được đánh số theo nhóm. Chữ cái đầu là nhóm, số sau là thứ tự.</p>
+<p><strong>Nhóm A. Bàn và phiên phục vụ</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nội dung yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Mỗi bàn có một mã QR riêng, chứa đường dẫn trang thực đơn kèm mã bàn.</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Bàn có bốn trạng thái: Trống, Đang phục vụ, Chờ thanh toán, Ngừng sử dụng. Bàn mới tạo ở trạng thái Trống.</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>Thu ngân mở bàn Trống. Hệ thống tạo phiên mới, sinh mã truy cập ngẫu nhiên 6 chữ số và đổi bàn sang Đang phục vụ. Mỗi bàn chỉ có tối đa một phiên đang mở.</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>Thu ngân xem được mã của phiên đang mở và có thể cấp mã mới. Mã cũ và mọi token đã cấp bằng mã cũ bị thu hồi.</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Khách xem thực đơn và hỏi AI không cần mã. Muốn gọi món, khách phải nhập đúng mã của bàn.</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Nhập sai 5 lần liên tiếp trên một thiết bị thì thiết bị đó bị khoá nhập mã 5 phút.</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Nhập đúng mã, hệ thống cấp token gắn với phiên cho thiết bị. Token có hiệu lực đến khi phiên đóng hoặc đến khi thu ngân cấp mã mới.</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Khi phiên đóng, mã và mọi token của phiên bị thu hồi, bàn về Trống.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nhóm B. Gọi món</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nội dung yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>Thực đơn hiển thị theo danh mục. Mỗi món có tên, mô tả, ảnh, giá, thẻ vị, mức cay, tình trạng.</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>Món bị ẩn không hiển thị. Món hết hiển thị mờ và không chọn được.</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Khách thêm món vào giỏ, chọn số lượng và ghi chú tự do cho từng món (tối đa 200 ký tự). Ghi chú không làm đổi giá.</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>Khi gửi đơn, hệ thống chỉ chấp nhận nếu phiên đang Đang phục vụ, thiết bị đã vào bàn, các món còn bán, và không vượt giới hạn mặc định 20 món mỗi đơn, 5 đơn mỗi phút mỗi thiết bị. Mỗi món được lưu cùng giá tại thời điểm đặt. Nếu giá món trong giỏ đã đổi, hệ thống cập nhật giá mới vào giỏ, báo cho khách và chưa tạo đơn cho đến khi khách gửi lại.</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>Mỗi lần gửi đơn mang một mã yêu cầu riêng. Gửi lại cùng mã không tạo thêm đơn.</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>Khách gọi thêm nhiều lần trong cùng phiên. Mọi thiết bị trong phiên thấy tất cả đơn của bàn.</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>Khách xem trạng thái từng món (Chờ, Đang làm, Xong, Huỷ), tự cập nhật không cần tải lại.</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>Khách chọn tiếng Việt hoặc tiếng Anh, hệ thống ghi nhớ lựa chọn trên thiết bị. Món chưa có bản tiếng Anh hiển thị bản tiếng Việt.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nhóm C. Bếp và huỷ món</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nội dung yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>Màn hình bếp liệt kê các món chưa xong theo thứ tự gửi, kèm bàn, số lượng và ghi chú in đậm cạnh món. Món vừa chuyển sang Xong vẫn hiện thêm ở mục "Vừa xong" trong 10 phút.</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>Đơn mới hiện trên màn hình bếp không cần tải lại và được đánh dấu "Mới".</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>Bếp chuyển món theo thứ tự Chờ, Đang làm, Xong và có thể đưa món Xong về Đang làm trong vòng 10 phút. Mỗi lần đổi, khách của bàn thấy ngay.</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>Bếp báo hết món. Món chuyển sang Hết, khách không gọi được, hệ thống liệt kê các món đang Chờ của món đó để nhân viên huỷ. Khi có nguyên liệu lại, bếp bật lại Còn món (quản lý cũng làm được ở màn hình quản lý thực đơn, U012).</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>Nhân viên (bếp hoặc thu ngân) huỷ được món đang Chờ, kèm lý do. Hệ thống ghi người huỷ, lý do, thời điểm. Món huỷ không tính tiền. Món đã Đang làm hoặc Xong không huỷ được trên hệ thống.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nhóm D. Chốt đơn và thanh toán</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nội dung yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Khách bấm chốt đơn. Hệ thống hiện tổng tiền tạm và cảnh báo sau đó không gọi thêm được. Khách xác nhận mới chốt.</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Khi chốt, phiên sang Đã chốt, bàn sang Chờ thanh toán, hệ thống không nhận đơn mới của bàn đó.</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Hệ thống tạo hoá đơn gộp mọi món chưa huỷ của phiên. Tổng tiền bằng tổng của số lượng nhân giá lúc đặt.</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Khách chọn tiền mặt hoặc chuyển khoản. Với chuyển khoản, hệ thống tạo QR VietQR chứa tài khoản của quán, số tiền và mã hoá đơn, hiển thị trên điện thoại khách. Với tiền mặt, bàn vào danh sách chờ thu của thu ngân. Thông tin tài khoản nhận tiền được lưu cùng hoá đơn lúc tạo, nên đổi tài khoản sau đó không ảnh hưởng hoá đơn đang chờ.</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Khách có thể bấm "Tôi đã chuyển khoản" để thu ngân thấy bàn được đánh dấu. Việc này không đóng bàn.</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Chỉ thu ngân xác nhận đã nhận tiền. Hệ thống ghi hoá đơn Đã thanh toán, người xác nhận, hình thức, thời điểm.</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Sau khi xác nhận, phiên Đã đóng, mã và token bị thu hồi, bàn về Trống. Hệ thống không tự đóng bàn khi chưa có xác nhận.</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Trước khi thu ngân xác nhận, thu ngân có thể mở lại phiên. Hoá đơn tạm chuyển Đã huỷ, phiên và bàn về Đang phục vụ. Nếu khách đã bấm "Tôi đã chuyển khoản", hệ thống cảnh báo thu ngân trước khi mở lại. Khi chốt lại, hệ thống tạo hoá đơn mới.</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>Hoá đơn tính theo giá lúc đặt, nên đổi giá sau đó không làm thay đổi đơn và hoá đơn đã có.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nhóm E. Quản lý, tài khoản và phân quyền</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nội dung yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Quản lý thêm, sửa, ẩn, hiện món với tên, mô tả, nguyên liệu chính (đều nhập bằng tiếng Việt và tiếng Anh), giá, ảnh, danh mục, thẻ vị, mức cay, chế độ ăn phù hợp, tình trạng còn hoặc hết. Thẻ vị và mức cay là giá trị cố định, nhãn hiển thị lấy từ chuỗi giao diện theo ngôn ngữ.</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Món đã từng nằm trong đơn không xoá hẳn, chỉ ẩn. Món chưa từng nằm trong đơn thì xoá hẳn được.</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Quản lý thêm, sửa, xoá bàn (không xoá được bàn đang phục vụ hoặc chờ thanh toán; bàn đã từng có hoá đơn chỉ chuyển sang ngừng sử dụng để giữ lịch sử), tải mã QR và tạo lại QR khi bàn đang Trống.</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Quản lý nhập tài khoản ngân hàng nhận tiền (ngân hàng, số tài khoản, tên chủ tài khoản). Chỉ quản lý xem và sửa được.</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Quản lý tạo, khoá hoặc mở khoá tài khoản nhân viên, đặt lại mật khẩu và gán vai trò: bếp, thu ngân, quản lý.</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Nhân viên đăng nhập bằng tên đăng nhập và mật khẩu. Sai 5 lần liên tiếp thì tài khoản bị tạm khoá đăng nhập vài phút rồi tự mở lại (khác với khoá bởi quản lý ở E5). Phiên làm việc của nhân viên hết hạn khi quá 8 giờ không thao tác (cấu hình được), khác với phiên phục vụ của bàn.</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>Mỗi vai trò chỉ dùng được chức năng của mình, quản lý không mặc nhiên có quyền của bếp và thu ngân. Backend kiểm tra quyền ở mọi API, không chỉ ẩn nút trên giao diện.</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>Quản lý tạo, sửa, xoá danh mục món. Tên danh mục nhập bằng tiếng Việt và tiếng Anh. Danh mục còn món thì không xoá được.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nhóm F. Gợi ý và hỏi đáp bằng AI</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nội dung yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>Khách khai báo khẩu vị (cay, ngọt, chua, mặn, chọn nhiều), chế độ ăn (ví dụ ăn chay), ngân sách tối đa mỗi món và có thể ghi thêm yêu cầu tự do.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Hệ thống gửi cho dịch vụ AI danh sách món đang bán (tên, mô tả, nguyên liệu, thẻ vị, mức cay, chế độ ăn phù hợp, giá) và yêu cầu của khách. Dịch vụ AI trả về danh sách món và lý do ngắn.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Hệ thống kiểm tra kết quả bằng mã chương trình: chỉ giữ món có thật, đang bán, phù hợp chế độ ăn, trong ngân sách, tối đa 5 món.</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>Hệ thống hiển thị gợi ý kèm lý do và cho thêm món vào giỏ trong một thao tác.</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Khách hỏi AI về một món (tối đa 300 ký tự). AI chỉ trả lời dựa trên dữ liệu của món đó. Nếu thiếu thông tin thì nói rõ chưa có và đề nghị hỏi nhân viên. Câu hỏi ngoài thực đơn bị từ chối lịch sự.</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Với câu hỏi về dị ứng, hệ thống trả lời cố định là hãy hỏi nhân viên. Mọi gợi ý và câu trả lời đều kèm lưu ý rằng nội dung từ AI không thay thế thông tin dị ứng.</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>AI trả lời bằng ngôn ngữ khách đang chọn.</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Nếu dịch vụ AI lỗi hoặc quá 10 giây chưa trả lời, hệ thống dùng gợi ý dự phòng bằng bộ lọc theo thẻ vị, chế độ ăn, ngân sách. Việc gọi món và thanh toán không bị ảnh hưởng.</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>Mỗi thiết bị có giới hạn số lượt hỏi AI, mặc định 20 lượt mỗi 24 giờ, tính cả khi chưa vào bàn. Thiết bị được nhận diện bằng một token ngẫu nhiên do server cấp cho trình duyệt, không gắn với danh tính. Server đếm thêm theo địa chỉ IP để hạn chế việc xoá cookie.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="322-đặc-tả-yêu-cầu-phi-chức-năng">3.2.2. Đặc tả yêu cầu phi chức năng</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Nhóm</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>Hiệu năng</td>
+<td>Ở mạng bình thường, với tối đa 10 bàn dùng cùng lúc: tải trang thực đơn, mở bàn, gửi đơn (không tính AI) và hiện QR thanh toán đều phản hồi trong 3 giây. Đơn mới và thay đổi trạng thái món hiện trên màn hình bếp và màn hình khách trong 3 giây.</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>Chịu lỗi khi AI hỏng</td>
+<td>Dịch vụ AI lỗi hoặc quá 10 giây thì dùng phương án dự phòng. Xem thực đơn, gọi món và thanh toán vẫn hoạt động bình thường.</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Bảo mật</td>
+<td>Dùng HTTPS khi triển khai công khai. Mật khẩu nhân viên lưu dạng băm. Mã truy cập sinh ngẫu nhiên và hết hạn khi đóng phiên. Mọi API kiểm tra quyền ở backend. API key của AI lưu ở biến môi trường trên server, không đưa vào frontend hay Git. Dữ liệu đầu vào được kiểm tra và làm sạch (chống SQL injection, XSS), các thao tác của nhân viên có chống CSRF.</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Toàn vẹn dữ liệu</td>
+<td>Tổng tiền chính xác theo giá lúc đặt. Gửi đơn không bị trùng khi bấm nhiều lần hoặc mạng chậm. Các thao tác gửi đơn, chốt đơn, đóng phiên xử lý nhất quán khi nhiều người thao tác cùng lúc, dùng giao dịch CSDL.</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Khôi phục</td>
+<td>PostgreSQL là nguồn dữ liệu chính, WebSocket chỉ để thông báo. Mất kết nối rồi có lại thì giao diện tải lại trạng thái từ server. CSDL được sao lưu định kỳ.</td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Dễ sử dụng</td>
+<td>Khách không cần đăng ký hay cài ứng dụng. Giao diện khách dùng tốt từ chiều rộng màn hình 360 px, chữ và nút đủ lớn để bấm bằng ngón tay.</td>
+</tr>
+<tr>
+<td>N7</td>
+<td>Tương thích</td>
+<td>Khách dùng Chrome hoặc Safari phiên bản gần đây. Nhân viên dùng Chrome hoặc Edge.</td>
+</tr>
+<tr>
+<td>N8</td>
+<td>Đa ngôn ngữ</td>
+<td>Chuỗi giao diện tách khỏi mã nguồn để thêm ngôn ngữ mới không phải sửa mã. Tên, mô tả, nguyên liệu của món và tên danh mục lưu theo từng ngôn ngữ. Thẻ vị và mức cay là giá trị cố định, nhãn hiển thị lấy từ chuỗi giao diện. Thiếu bản tiếng Anh thì hiển thị bản tiếng Việt.</td>
+</tr>
+<tr>
+<td>N9</td>
+<td>Triển khai và bảo trì</td>
+<td>Chạy trên Windows Server, server chạy nền như một dịch vụ, có ghi log lỗi.</td>
+</tr>
+<tr>
+<td>N10</td>
+<td>Riêng tư</td>
+<td>Hệ thống không yêu cầu thông tin cá nhân của khách. Thiết bị chỉ được nhận diện bằng token ngẫu nhiên, không gắn với danh tính. Địa chỉ IP chỉ dùng tạm thời để đếm giới hạn lượt hỏi, không lưu cùng token và không gắn với danh tính. Dữ liệu gửi cho dịch vụ AI chỉ gồm thông tin thực đơn, khẩu vị và câu hỏi, và nội dung câu hỏi AI không được ghi vào log.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-đặc-tả-yêu-cầu">4. Đặc tả yêu cầu</h2>
+<h3 id="41-sơ-đồ-use-case">4.1. Sơ đồ Use Case</h3>
+<p>Sơ đồ dưới đây vẽ bằng Mermaid. Hình chữ nhật là tác nhân, hình bầu dục là use case. Nhân viên là tác nhân tổng quát của bếp, thu ngân và quản lý, nên cả ba đều dùng chung U014. Dịch vụ AI là tác nhân phụ.</p>
+<div class="diagram"><svg id="uc0" width="100%" xmlns="http://www.w3.org/2000/svg" style="max-width: 1216.51025390625px;" viewBox="-8 -8 1216.51025390625 1280" role="graphics-document document" aria-roledescription="flowchart-v2"><style>#uc0{font-family:DejaVu Sans,Arial,sans-serif;font-size:15px;fill:#000000;}#uc0 .error-icon{fill:#552222;}#uc0 .error-text{fill:#552222;stroke:#552222;}#uc0 .edge-thickness-normal{stroke-width:2px;}#uc0 .edge-thickness-thick{stroke-width:3.5px;}#uc0 .edge-pattern-solid{stroke-dasharray:0;}#uc0 .edge-pattern-dashed{stroke-dasharray:3;}#uc0 .edge-pattern-dotted{stroke-dasharray:2;}#uc0 .marker{fill:#666;stroke:#666;}#uc0 .marker.cross{stroke:#666;}#uc0 svg{font-family:DejaVu Sans,Arial,sans-serif;font-size:15px;}#uc0 .label{font-family:DejaVu Sans,Arial,sans-serif;color:#000000;}#uc0 .cluster-label text{fill:#333;}#uc0 .cluster-label span,#uc0 p{color:#333;}#uc0 .label text,#uc0 span,#uc0 p{fill:#000000;color:#000000;}#uc0 .node rect,#uc0 .node circle,#uc0 .node ellipse,#uc0 .node polygon,#uc0 .node path{fill:#eee;stroke:#999;stroke-width:1px;}#uc0 .flowchart-label text{text-anchor:middle;}#uc0 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#uc0 .node .label{text-align:center;}#uc0 .node.clickable{cursor:pointer;}#uc0 .arrowheadPath{fill:#333333;}#uc0 .edgePath .path{stroke:#666;stroke-width:2.0px;}#uc0 .flowchart-link{stroke:#666;fill:none;}#uc0 .edgeLabel{background-color:white;text-align:center;}#uc0 .edgeLabel rect{opacity:0.5;background-color:white;fill:white;}#uc0 .labelBkg{background-color:rgba(255, 255, 255, 0.5);}#uc0 .cluster rect{fill:hsl(0, 0%, 98.9215686275%);stroke:#707070;stroke-width:1px;}#uc0 .cluster text{fill:#333;}#uc0 .cluster span,#uc0 p{color:#333;}#uc0 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:DejaVu Sans,Arial,sans-serif;font-size:12px;background:hsl(-160, 0%, 93.3333333333%);border:1px solid #707070;border-radius:2px;pointer-events:none;z-index:100;}#uc0 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#000000;}#uc0 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style><g><marker id="uc0_flowchart-pointEnd" class="marker flowchart" viewBox="0 0 10 10" refX="6" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="uc0_flowchart-pointStart" class="marker flowchart" viewBox="0 0 10 10" refX="4.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M 0 5 L 10 10 L 10 0 z" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></path></marker><marker id="uc0_flowchart-circleEnd" class="marker flowchart" viewBox="0 0 10 10" refX="11" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="uc0_flowchart-circleStart" class="marker flowchart" viewBox="0 0 10 10" refX="-1" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><circle cx="5" cy="5" r="5" class="arrowMarkerPath" style="stroke-width: 1; stroke-dasharray: 1, 0;"></circle></marker><marker id="uc0_flowchart-crossEnd" class="marker cross flowchart" viewBox="0 0 11 11" refX="12" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><marker id="uc0_flowchart-crossStart" class="marker cross flowchart" viewBox="0 0 11 11" refX="-1" refY="5.2" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M 1,1 l 9,9 M 10,1 l -9,9" class="arrowMarkerPath" style="stroke-width: 2; stroke-dasharray: 1, 0;"></path></marker><g class="root"><g class="clusters"><g class="cluster default flowchart-label" id="SYS"><rect style="" rx="0" ry="0" x="241.93212890625" y="0" width="958.578125" height="1158"></rect><g class="cluster-label" transform="translate(721.22119140625, 0)"><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Hệ thống quản lý bàn và gọi món</tspan></text></g></g><g class="cluster default flowchart-label" id="G1"><rect style="" rx="0" ry="0" x="276.93212890625" y="20" width="888.578125" height="470.5"></rect><g class="cluster-label" transform="translate(721.22119140625, 20)"><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Phía khách</tspan></text></g></g><g class="cluster default flowchart-label" id="G2"><rect style="" rx="0" ry="0" x="276.93212890625" y="510.5" width="462.5" height="322"></rect><g class="cluster-label" transform="translate(508.18212890625, 510.5)"><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Phía bếp và thu ngân</tspan></text></g></g><g class="cluster default flowchart-label" id="G3"><rect style="" rx="0" ry="0" x="276.93212890625" y="852.5" width="462.5" height="239"></rect><g class="cluster-label" transform="translate(508.18212890625, 852.5)"><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Phía quản lý</tspan></text></g></g></g><g class="edgePaths"><path d="M73.714,214L91.924,188.333C110.134,162.667,146.554,111.333,174.59,85.667C202.627,60,222.279,60,237.939,60C253.599,60,265.265,60,309.64,60C354.015,60,431.099,60,508.182,60C585.265,60,662.349,60,711.254,60C760.159,60,780.885,60,809.508,62.591C838.13,65.182,874.648,70.365,892.907,72.956L911.167,75.547" id="L-K-U001-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U001" style="fill:none;"></path><path d="M88.799,214L104.495,204.333C120.191,194.667,151.582,175.333,177.104,165.667C202.627,156,222.279,156,237.939,156C253.599,156,265.265,156,309.64,156C354.015,156,431.099,156,508.182,156C585.265,156,662.349,156,711.254,156C760.159,156,780.885,156,816.472,165.417C852.059,174.833,902.506,193.667,927.73,203.083L952.954,212.5" id="L-K-U003-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U003" style="fill:none;"></path><path d="M92.656,241.901L107.709,247.501C122.762,253.101,152.868,264.3,177.747,269.9C202.627,275.5,222.279,275.5,237.939,275.5C253.599,275.5,265.265,275.5,298.751,275.5C332.237,275.5,387.542,275.5,415.194,275.5L442.846,275.5" id="L-K-U004-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U004" style="fill:none;"></path><path d="M78.301,214L95.747,196.333C113.192,178.667,148.083,143.333,175.355,125.667C202.627,108,222.279,108,237.939,108C253.599,108,265.265,108,288.894,108C312.523,108,348.114,108,365.91,108L383.706,108" id="L-K-U005-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U005" style="fill:none;"></path><path d="M92.656,223.406L107.709,219.922C122.762,216.437,152.868,209.469,177.747,205.984C202.627,202.5,222.279,202.5,237.939,202.5C253.599,202.5,265.265,202.5,284.281,202.5C303.297,202.5,329.661,202.5,342.844,202.5L356.026,202.5" id="L-K-U006-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U006" style="fill:none;"></path><path d="M78.923,247L96.264,263.917C113.606,280.833,148.29,314.667,175.458,331.583C202.627,348.5,222.279,348.5,237.939,348.5C253.599,348.5,265.265,348.5,288.961,348.5C312.656,348.5,348.38,348.5,366.242,348.5L384.104,348.5" id="L-K-U007-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U007" style="fill:none;"></path><path d="M72.458,247L90.877,276.083C109.296,305.167,146.135,363.333,174.381,392.417C202.627,421.5,222.279,421.5,237.939,421.5C253.599,421.5,265.265,421.5,289.193,421.5C313.12,421.5,349.307,421.5,367.401,421.5L385.495,421.5" id="L-K-U010-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-K LE-U010" style="fill:none;"></path><path d="M573.518,263.634L601.17,258.611C628.823,253.589,684.127,243.545,722.143,238.522C760.159,233.5,780.885,233.5,800.781,233.281C820.676,233.061,839.741,232.623,849.273,232.403L858.805,232.184" id="L-U004-U003-0" class=" edge-thickness-normal edge-pattern-dotted flowchart-link LS-U004 LE-U003" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M547.928,405L579.846,391.75C611.763,378.5,675.597,352,717.878,338.75C760.159,325.5,780.885,325.5,817.474,312.558C854.063,299.615,906.513,273.73,932.739,260.788L958.964,247.846" id="L-U010-U003-0" class=" edge-thickness-normal edge-pattern-dotted flowchart-link LS-U010 LE-U003" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M541.8,186L574.739,169.833C607.677,153.667,673.555,121.333,716.857,105.167C760.159,89,780.885,89,808.624,88.889C836.363,88.778,871.115,88.556,888.491,88.445L905.867,88.334" id="L-U006-U001-0" class=" edge-thickness-normal edge-pattern-dotted flowchart-link LS-U006 LE-U001" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M525.408,332L561.079,297.833C596.75,263.667,668.091,195.333,714.125,161.167C760.159,127,780.885,127,809.272,123.382C837.659,119.764,873.706,112.529,891.73,108.911L909.753,105.293" id="L-U007-U001-0" class=" edge-thickness-normal edge-pattern-dotted flowchart-link LS-U007 LE-U001" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M533.285,219L567.643,241.583C602.001,264.167,670.716,309.333,715.438,331.917C760.159,354.5,780.885,354.5,822.926,493.417C864.967,632.333,928.323,910.167,960,1049.083L991.678,1188" id="L-U006-AI-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-U006 LE-AI" style="fill:none;"></path><path d="M551.054,365L582.451,377.083C613.847,389.167,676.64,413.333,718.399,425.417C760.159,437.5,780.885,437.5,822.828,562.583C864.772,687.667,927.932,937.833,959.512,1062.917L991.092,1188" id="L-U007-AI-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-U007 LE-AI" style="fill:none;"></path><path d="M76.657,676.75L94.376,656.792C112.096,636.833,147.535,596.917,175.081,576.958C202.627,557,222.279,557,237.939,557C253.599,557,265.265,557,286.906,557C308.547,557,340.161,557,355.969,557L371.776,557" id="L-TN-U002-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-TN LE-U002" style="fill:none;"></path><path d="M93.564,676.75L108.466,668.958C123.367,661.167,153.171,645.583,177.899,637.792C202.627,630,222.279,630,237.939,630C253.599,630,265.265,630,282.721,630C300.177,630,323.422,630,335.044,630L346.667,630" id="L-TN-U011-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-TN LE-U011" style="fill:none;"></path><path d="M97.491,709.75L111.738,716.375C125.985,723,154.48,736.25,178.553,742.875C202.627,749.5,222.279,749.5,237.939,749.5C253.599,749.5,265.265,749.5,298.361,753.803C331.456,758.106,385.979,766.712,413.241,771.015L440.502,775.318" id="L-TN-U009-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-TN LE-U009" style="fill:none;"></path><path d="M79.671,799.5L96.888,783.417C114.105,767.333,148.54,735.167,175.583,719.083C202.627,703,222.279,703,237.939,703C253.599,703,265.265,703,294.208,703C323.151,703,369.37,703,392.479,703L415.588,703" id="L-BEP-U008-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-BEP LE-U008" style="fill:none;"></path><path d="M124.016,807.414L133.842,806.053C143.668,804.693,163.321,801.971,182.974,800.611C202.627,799.25,222.279,799.25,237.939,799.25C253.599,799.25,265.265,799.25,298.361,797.688C331.456,796.126,385.979,793.002,413.241,791.44L440.502,789.878" id="L-BEP-U009-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-BEP LE-U009" style="fill:none;"></path><path d="M77.817,1008.75L95.343,990.458C112.869,972.167,147.922,935.583,175.274,917.292C202.627,899,222.279,899,237.939,899C253.599,899,265.265,899,293.278,899C321.292,899,365.651,899,387.831,899L410.01,899" id="L-QL-U012-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-QL LE-U012" style="fill:none;"></path><path d="M98.482,1009.194L112.564,1002.995C126.646,996.796,154.81,984.398,178.718,978.199C202.627,972,222.279,972,237.939,972C253.599,972,265.265,972,276.932,972C288.599,972,300.265,972,306.099,972L311.932,972" id="L-QL-U013-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-QL LE-U013" style="fill:none;"></path><path d="M98.482,1031.205L112.564,1033.504C126.646,1035.803,154.81,1040.402,178.718,1042.701C202.627,1045,222.279,1045,237.939,1045C253.599,1045,265.265,1045,286.363,1045C307.461,1045,337.989,1045,353.254,1045L368.518,1045" id="L-QL-U015-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-QL LE-U015" style="fill:none;"></path><path d="M66.125,709.75L85.6,787.792C105.075,865.833,144.024,1021.917,173.325,1099.958C202.627,1178,222.279,1178,237.939,1178C253.599,1178,265.265,1178,301.194,1184.377C337.123,1190.754,397.314,1203.508,427.41,1209.885L457.505,1216.262" id="L-TN-NV-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-TN LE-NV" style="fill:none;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M66.998,832.5L86.327,896.417C105.656,960.333,144.315,1088.167,173.471,1152.083C202.627,1216,222.279,1216,237.939,1216C253.599,1216,265.265,1216,301.176,1217.431C337.087,1218.861,397.241,1221.723,427.319,1223.154L457.396,1224.584" id="L-BEP-NV-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-BEP LE-NV" style="fill:none;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M70.733,1041.75L89.44,1077.125C108.147,1112.5,145.56,1183.25,174.093,1218.625C202.627,1254,222.279,1254,237.939,1254C253.599,1254,265.265,1254,301.181,1250.488C337.097,1246.975,397.261,1239.951,427.343,1236.438L457.426,1232.926" id="L-QL-NV-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-QL LE-NV" style="fill:none;" marker-end="url(#uc0_flowchart-pointEnd)"></path><path d="M541.218,1210.5L574.254,1194C607.289,1177.5,673.361,1144.5,716.76,1128C760.159,1111.5,780.885,1111.5,801.612,1111.5C822.338,1111.5,843.065,1111.5,853.428,1111.5L863.792,1111.5" id="L-NV-U014-0" class=" edge-thickness-normal edge-pattern-solid flowchart-link LS-NV LE-U014" style="fill:none;"></path><path d="M632.659,108 C700,108 790,229 864.104,229" id="L-U005-U003-0" class=" edge-thickness-normal edge-pattern-dotted flowchart-link LS-U005 LE-U003" style="fill:none;stroke-width:2px;stroke-dasharray:3;" marker-end="url(#uc0_flowchart-pointEnd)"></path></g><g class="edgeLabels"><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel" transform="translate(801.61181640625, 233.5)"><g class="label" transform="translate(-27.1796875, -9)"><rect rx="0" ry="0" width="54.297542572021484" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">include</tspan></text></g></g><g class="edgeLabel" transform="translate(801.61181640625, 325.5)"><g class="label" transform="translate(-27.1796875, -9)"><rect rx="0" ry="0" width="54.297542572021484" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">include</tspan></text></g></g><g class="edgeLabel" transform="translate(801.61181640625, 89)"><g class="label" transform="translate(-25.9921875, -9)"><rect rx="0" ry="0" width="51.93813705444336" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">extend</tspan></text></g></g><g class="edgeLabel" transform="translate(801.61181640625, 127)"><g class="label" transform="translate(-25.9921875, -9)"><rect rx="0" ry="0" width="51.93813705444336" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">extend</tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel" transform="translate(182.973876953125, 1178)"><g class="label" transform="translate(-23.958251953125, -9)"><rect rx="0" ry="0" width="47.87346649169922" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">là một</tspan></text></g></g><g class="edgeLabel" transform="translate(182.973876953125, 1216)"><g class="label" transform="translate(-23.958251953125, -9)"><rect rx="0" ry="0" width="47.87346649169922" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">là một</tspan></text></g></g><g class="edgeLabel" transform="translate(182.973876953125, 1254)"><g class="label" transform="translate(-23.958251953125, -9)"><rect rx="0" ry="0" width="47.87346649169922" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">là một</tspan></text></g></g><g class="edgeLabel"><g class="label" transform="translate(0, 0)"><rect rx="0" ry="0" width="0" height="0"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row"></tspan></text></g></g><g class="edgeLabel" transform="translate(748.5, 168.5)"><g class="label" transform="translate(-27.1796875, -9)"><rect rx="0" ry="0" width="54.297542572021484" height="18.000221252441406"></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">include</tspan></text></g></g></g><g class="nodes"><g class="node default default flowchart-label" id="flowchart-U014-20" data-node="true" data-id="U014" transform="translate(997.15087890625, 1111.5)"><rect style="" rx="16.5" ry="16.5" x="-133.359375" y="-16.5" width="266.71875" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U014 Đăng nhập và phân quyền</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U012-17" data-node="true" data-id="U012" transform="translate(508.18212890625, 899)"><rect style="" rx="16.5" ry="16.5" x="-98.171875" y="-16.5" width="196.34375" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U012 Quản lý thực đơn</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U013-18" data-node="true" data-id="U013" transform="translate(508.18212890625, 972)"><rect style="" rx="16.5" ry="16.5" x="-196.25" y="-16.5" width="392.5" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U013 Quản lý bàn, mã QR và tài khoản nhận tiền</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U015-19" data-node="true" data-id="U015" transform="translate(508.18212890625, 1045)"><rect style="" rx="16.5" ry="16.5" x="-139.6640625" y="-16.5" width="279.328125" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U015 Quản lý tài khoản nhân viên</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U002-13" data-node="true" data-id="U002" transform="translate(508.18212890625, 557)"><rect style="" rx="16.5" ry="16.5" x="-136.40625" y="-16.5" width="272.8125" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U002 Mở bàn và cấp mã truy cập</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U011-14" data-node="true" data-id="U011" transform="translate(508.18212890625, 630)"><rect style="" rx="16.5" ry="16.5" x="-161.515625" y="-16.5" width="323.03125" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U011 Xác nhận thanh toán và đóng bàn</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U008-15" data-node="true" data-id="U008" transform="translate(508.18212890625, 703)"><rect style="" rx="16.5" ry="16.5" x="-92.59375" y="-16.5" width="185.1875" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U008 Xử lý đơn ở bếp</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U009-16" data-node="true" data-id="U009" transform="translate(508.18212890625, 786)"><rect style="" rx="16.5" ry="16.5" x="-67.6796875" y="-16.5" width="135.359375" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U009 Huỷ món</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U001-6" data-node="true" data-id="U001" transform="translate(997.15087890625, 87.75)"><rect style="" rx="16.5" ry="16.5" x="-85.984375" y="-16.5" width="171.96875" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U001 Xem thực đơn</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U003-7" data-node="true" data-id="U003" transform="translate(997.15087890625, 229)"><rect style="" rx="16.5" ry="16.5" x="-133.046875" y="-16.5" width="266.09375" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U003 Vào bàn bằng mã truy cập</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U004-8" data-node="true" data-id="U004" transform="translate(508.18212890625, 275.5)"><rect style="" rx="16.5" ry="16.5" x="-65.3359375" y="-16.5" width="130.671875" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U004 Gọi món</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U005-9" data-node="true" data-id="U005" transform="translate(508.18212890625, 108)"><rect style="" rx="16.5" ry="16.5" x="-124.4765625" y="-16.5" width="248.953125" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U005 Theo dõi trạng thái món</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U006-10" data-node="true" data-id="U006" transform="translate(508.18212890625, 202.5)"><rect style="" rx="16.5" ry="16.5" x="-152.15625" y="-16.5" width="304.3125" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U006 Gợi ý món theo khẩu vị bằng AI</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U007-11" data-node="true" data-id="U007" transform="translate(508.18212890625, 348.5)"><rect style="" rx="16.5" ry="16.5" x="-124.078125" y="-16.5" width="248.15625" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U007 Hỏi đáp về món bằng AI</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-U010-12" data-node="true" data-id="U010" transform="translate(508.18212890625, 421.5)"><rect style="" rx="16.5" ry="16.5" x="-122.6875" y="-16.5" width="245.375" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">U010 Chốt đơn và thanh toán</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-K-0" data-node="true" data-id="K" transform="translate(62.0078125, 230.5)"><rect class="basic label-container" style="" rx="0" ry="0" x="-30.6484375" y="-16.5" width="61.296875" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Khách</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-TN-1" data-node="true" data-id="TN" transform="translate(62.0078125, 693.25)"><rect class="basic label-container" style="" rx="0" ry="0" x="-43.3359375" y="-16.5" width="86.671875" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Thu ngân</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-BEP-2" data-node="true" data-id="BEP" transform="translate(62.0078125, 816)"><rect class="basic label-container" style="" rx="0" ry="0" x="-62.0078125" y="-16.5" width="124.015625" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Nhân viên bếp</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-QL-3" data-node="true" data-id="QL" transform="translate(62.0078125, 1025.25)"><rect class="basic label-container" style="" rx="0" ry="0" x="-36.473876953125" y="-16.5" width="72.94775390625" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Quản lý</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-NV-4" data-node="true" data-id="NV" transform="translate(508.18212890625, 1227)"><rect class="basic label-container" style="" rx="0" ry="0" x="-45.4921875" y="-16.5" width="90.984375" height="33"></rect><g class="label" style="" transform="translate(0, -9)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Nhân viên</tspan></text></g></g><g class="node default default flowchart-label" id="flowchart-AI-5" data-node="true" data-id="AI" transform="translate(997.15087890625, 1212)"><rect class="basic label-container" style="" rx="0" ry="0" x="-70.0703125" y="-24" width="140.140625" height="48"></rect><g class="label" style="" transform="translate(0, -16.5)"><rect></rect><text style=""><tspan xml:space="preserve" dy="1em" x="0" class="row">Dịch vụ AI</tspan><tspan xml:space="preserve" dy="1em" x="0" class="row">(hệ thống ngoài)</tspan></text></g></g></g></g></g></svg></div>
+<p><strong>Truy vết yêu cầu chức năng tới use case</strong></p>
+<p>Bảng dưới đây truy vết từng yêu cầu ở mục 3.2.1 tới các use case đặc tả ở mục 4.2. Mã A1–F9 giữ nguyên theo nhóm yêu cầu.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mã</th>
+<th>Use case liên quan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>U001, U013</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>U002, U011, U013</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>U002</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>U002</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>U001, U003, U006, U007</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>U003</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>U003</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>U011</td>
+</tr>
+<tr>
+<td>B1</td>
+<td>U001</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>U001, U012</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>U004</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>U004</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>U004</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>U004, U005</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>U005, U008</td>
+</tr>
+<tr>
+<td>B8</td>
+<td>U001, U004</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>U008</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>U008</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>U008</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>U008, U009, U012</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>U009</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>U010</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>U010</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>U010</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>U010, U013</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>U010</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>U011</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>U011</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>U011</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>U010, U012</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>U012</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>U012</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>U013</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>U013</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>U015</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>U014</td>
+</tr>
+<tr>
+<td>E7</td>
+<td>U012, U013, U014, U015</td>
+</tr>
+<tr>
+<td>E8</td>
+<td>U012</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>U006</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>U006</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>U006</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>U006</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>U007</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>U006, U007</td>
+</tr>
+<tr>
+<td>F7</td>
+<td>U006, U007</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>U006, U007</td>
+</tr>
+<tr>
+<td>F9</td>
+<td>U006, U007</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="42-đặc-tả-use-case">4.2. Đặc tả Use Case</h3>
+<h4 id="421-u001---xem-thực-đơn">4.2.1. U001 - Xem thực đơn</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U001</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Xem thực đơn</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách quét mã QR của bàn để xem thực đơn theo danh mục. Bước này không cần mã truy cập.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Bàn có mã QR hợp lệ. Thiết bị của khách có kết nối Internet.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Khách xem được các món đang hiển thị, với tên, mô tả, giá bằng ngôn ngữ đã chọn.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách quét mã QR dán trên bàn.<br>2. Hệ thống mở trang thực đơn và xác định bàn từ đường dẫn.<br>3. Hệ thống hiển thị danh mục và các món (ảnh, tên, giá, thẻ vị, mức cay).<br>4. Khách chọn danh mục và cuộn xem món.<br>5. Khách bấm vào một món để xem chi tiết (mô tả, nguyên liệu chính).</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>2a. Mã bàn không tồn tại hoặc bàn đang Ngừng sử dụng: hệ thống báo "QR không hợp lệ, vui lòng hỏi nhân viên".<br>3a. Khách đổi ngôn ngữ (Việt/Anh): giao diện và thực đơn đổi theo. Món chưa có bản tiếng Anh vẫn hiện bản tiếng Việt.<br>3b. Món đã hết: hiển thị mờ, có nhãn "Hết món", không chọn được. Món đã ẩn thì không hiển thị.<br>3c. Mất kết nối: hiển thị thông báo và nút thử lại.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Trang thực đơn tải xong trong 3 giây ở mạng bình thường. Hiển thị tốt từ chiều rộng màn hình 360 px.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="422-u002---mở-bàn-và-cấp-mã-truy-cập">4.2.2. U002 - Mở bàn và cấp mã truy cập</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U002</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Mở bàn và cấp mã truy cập</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khi khách ngồi vào, thu ngân mở bàn. Hệ thống tạo phiên phục vụ và mã truy cập 6 chữ số để thu ngân đưa cho khách.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Thu ngân</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Thu ngân đã đăng nhập (U014). Bàn đang ở trạng thái Trống.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Bàn chuyển sang Đang phục vụ. Có một phiên mới và một mã truy cập đang có hiệu lực.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Thu ngân mở màn hình Danh sách bàn.<br>2. Thu ngân chọn bàn Trống mà khách vừa ngồi.<br>3. Thu ngân bấm "Mở bàn".<br>4. Hệ thống tạo phiên mới, sinh mã ngẫu nhiên 6 chữ số và đổi trạng thái bàn thành Đang phục vụ.<br>5. Hệ thống hiển thị mã lớn trên màn hình.<br>6. Thu ngân đọc hoặc đưa mã cho khách.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>2a. Bàn không ở trạng thái Trống: nút "Mở bàn" bị vô hiệu. Nếu bàn đang phục vụ, thu ngân chỉ xem được mã hiện tại.<br>4a. Hai thu ngân cùng mở một bàn: hệ thống chỉ tạo một phiên, người đến sau nhận thông báo bàn đã được mở.<br>6a. Mã bị lộ: thu ngân bấm "Cấp mã mới". Mã cũ và các thiết bị đã vào bàn bằng mã cũ bị thu hồi, khách cần nhập mã mới.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Mã sinh bằng bộ sinh số ngẫu nhiên an toàn. Mở bàn phản hồi trong 3 giây.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="423-u003---vào-bàn-bằng-mã-truy-cập">4.2.3. U003 - Vào bàn bằng mã truy cập</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U003</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Vào bàn bằng mã truy cập</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách nhập mã do thu ngân đưa để được phép gọi món vào phiên của bàn.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Khách đã quét QR của một bàn hợp lệ và đã có mã. Để gọi món, bàn phải đang Đang phục vụ, các trường hợp khác xử lý ở kịch bản phụ.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Thiết bị của khách được cấp quyền gọi món trong phiên, kéo dài đến khi phiên đóng hoặc thu ngân cấp mã mới.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách quét QR và vào trang thực đơn.<br>2. Khách bấm "Gọi món" hoặc thêm một món vào giỏ.<br>3. Hệ thống yêu cầu nhập mã của bàn.<br>4. Khách nhập mã 6 chữ số.<br>5. Hệ thống đối chiếu với mã của phiên đang mở tại bàn.<br>6. Mã đúng: hệ thống cấp một token gắn với phiên cho thiết bị và mở chức năng gọi món.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>5a. Sai mã: hệ thống báo lỗi, cho nhập lại và đếm số lần sai.<br>5b. Sai 5 lần liên tiếp: khoá nhập mã trên thiết bị đó 5 phút và hiển thị thời gian còn lại.<br>5c. Bàn chưa được mở: hệ thống báo "Bàn chưa mở, vui lòng gọi nhân viên".<br>5d. Bàn đang Chờ thanh toán: không cho vào gọi món, khách chỉ xem thực đơn.<br>6a. Thiết bị đã có token hợp lệ (ví dụ tải lại trang): bỏ qua bước nhập mã.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Mã truy cập không xuất hiện trong đường dẫn. Token khó đoán và được kiểm tra ở backend ở mọi lần gọi.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="424-u004---gọi-món">4.2.4. U004 - Gọi món</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U004</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Gọi món</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách chọn món, ghi chú riêng cho từng món và gửi đơn xuống bếp. Khách có thể gọi thêm nhiều lần trong cùng phiên.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Thiết bị đã vào bàn (U003). Phiên đang ở trạng thái Đang phục vụ.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Đơn mới được tạo, các món ở trạng thái Chờ. Bếp thấy đơn. Mọi thiết bị trong phiên thấy đơn này.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách thêm món từ thực đơn vào giỏ.<br>2. Khách chọn số lượng.<br>3. Khách nhập ghi chú cho món nếu cần (tối đa 200 ký tự).<br>4. Khách xem lại giỏ: tên món, số lượng, ghi chú, tạm tính.<br>5. Khách bấm "Gửi đơn".<br>6. Hệ thống kiểm tra phiên còn phục vụ, các món còn bán, số món trong đơn và tần suất gửi.<br>7. Hệ thống tạo đơn, lưu từng món cùng giá tại thời điểm đặt, trạng thái Chờ.<br>8. Hệ thống đẩy đơn tới màn hình bếp và cập nhật danh sách món của bàn cho các thiết bị trong phiên.<br>9. Hệ thống báo "Đã gửi đơn" và làm trống giỏ.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>3a. Ghi chú vượt 200 ký tự: không cho nhập thêm.<br>5a. Giỏ trống: nút "Gửi đơn" bị vô hiệu.<br>5b. Mạng chậm, khách bấm gửi nhiều lần hoặc không nhận được phản hồi: mỗi lần gửi mang một mã yêu cầu riêng, server chỉ tạo một đơn cho mỗi mã.<br>6a. Phiên đã chốt hoặc đã đóng: từ chối đơn và báo không gọi thêm được.<br>6b. Có món đã hết hoặc bị ẩn từ lúc khách thêm vào giỏ: từ chối đơn, nêu rõ món nào, khách bỏ món đó rồi gửi lại.<br>6c. Vượt giới hạn mặc định (20 món mỗi đơn, 5 đơn mỗi phút mỗi thiết bị): từ chối và nêu lý do.<br>6d. Giá của món trong giỏ đã đổi từ lúc khách thêm vào: hệ thống không tạo đơn, cập nhật giá mới vào giỏ, báo cho khách và chờ khách bấm "Gửi đơn" lại.<br>9a. Khách gọi thêm: lặp lại từ bước 1 trong cùng phiên, không cần nhập lại mã.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Gửi đơn phản hồi trong 3 giây (không tính AI). Đơn tới bếp trong 3 giây. Tạo đơn và ghi các món nằm trong một giao dịch CSDL.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="425-u005---theo-dõi-trạng-thái-món">4.2.5. U005 - Theo dõi trạng thái món</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U005</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Theo dõi trạng thái món</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách xem các món của cả bàn đang chờ, đang làm hay đã xong.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Thiết bị đã vào bàn. Bàn có ít nhất một đơn.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Khách biết tiến độ từng món mà không cần hỏi nhân viên.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách mở màn hình "Đơn của bàn".<br>2. Hệ thống liệt kê các đơn theo thời gian. Mỗi món có số lượng, ghi chú và trạng thái (Chờ, Đang làm, Xong, Huỷ).<br>3. Khi bếp đổi trạng thái, hệ thống cập nhật ngay trên màn hình khách, không cần tải lại.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>2a. Món bị huỷ: hiển thị Huỷ kèm lý do và không tính vào tổng tiền.<br>3a. Mất kết nối rồi có lại: giao diện tải lại toàn bộ trạng thái từ server.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Cập nhật trong 3 giây. Chỉ các thiết bị thuộc phiên mới nhận dữ liệu của bàn.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="426-u006---gợi-ý-món-theo-khẩu-vị-bằng-ai">4.2.6. U006 - Gợi ý món theo khẩu vị bằng AI</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U006</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Gợi ý món theo khẩu vị bằng AI</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách khai báo khẩu vị, chế độ ăn và ngân sách. Hệ thống nhờ dịch vụ AI chọn các món phù hợp trong thực đơn và giải thích lý do.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách. Tác nhân phụ: Dịch vụ AI.</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Thực đơn có món đang bán. Thiết bị của khách chưa dùng hết số lượt hỏi AI (mặc định 20 lượt mỗi 24 giờ).</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Khách nhận tối đa 5 món gợi ý, mỗi món có lý do, và có thể thêm vào giỏ ngay.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách mở "Gợi ý cho tôi".<br>2. Khách chọn khẩu vị (cay, ngọt, chua, mặn), chế độ ăn (ví dụ ăn chay), ngân sách tối đa mỗi món và có thể ghi thêm yêu cầu tự do.<br>3. Khách bấm "Gợi ý".<br>4. Hệ thống gửi cho dịch vụ AI danh sách món đang bán (tên, mô tả, nguyên liệu, thẻ vị, mức cay, chế độ ăn phù hợp, giá) cùng yêu cầu của khách.<br>5. Dịch vụ AI trả về danh sách món và lý do ngắn cho từng món.<br>6. Hệ thống kiểm tra: chỉ giữ món có thật trong thực đơn, đang bán, phù hợp chế độ ăn, trong ngân sách, tối đa 5 món.<br>7. Hệ thống hiển thị gợi ý (tên, giá, lý do) bằng ngôn ngữ khách chọn, kèm lưu ý "không thay thế thông tin dị ứng".<br>8. Khách bấm "Thêm vào giỏ" ở món muốn gọi, tiếp tục ở U004.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>2a. Khách chưa chọn tiêu chí nào: hệ thống yêu cầu chọn ít nhất một tiêu chí.<br>4a. Dịch vụ AI lỗi, quá 10 giây chưa trả lời hoặc trả sai định dạng: hệ thống dùng gợi ý dự phòng, lọc món theo thẻ vị, chế độ ăn và ngân sách, và báo "đang dùng gợi ý cơ bản".<br>6a. Sau khi lọc không còn món phù hợp: thông báo và đề nghị nới điều kiện.<br>1a. Hết lượt hỏi AI: thông báo, vẫn dùng được gợi ý cơ bản.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>API key của dịch vụ AI chỉ nằm ở server. Không gửi thông tin định danh của khách. Nếu AI lỗi, khách vẫn xem thực đơn, gọi món và thanh toán bình thường.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="427-u007---hỏi-đáp-về-món-bằng-ai">4.2.7. U007 - Hỏi đáp về món bằng AI</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U007</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Hỏi đáp về món bằng AI</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách hỏi AI về một món chưa biết: món là gì, vị ra sao, có nguyên liệu gì, cay mức nào, ăn thế nào.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách. Tác nhân phụ: Dịch vụ AI.</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Món đang có trong thực đơn. Thiết bị của khách chưa dùng hết số lượt hỏi AI (mặc định 20 lượt mỗi 24 giờ).</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Khách nhận câu trả lời dựa trên dữ liệu món do quản lý nhập, bằng ngôn ngữ khách chọn.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách mở chi tiết một món và bấm "Hỏi AI về món này".<br>2. Khách chọn câu hỏi có sẵn (món là gì, vị, nguyên liệu, mức cay, cách ăn) hoặc nhập câu hỏi (tối đa 300 ký tự).<br>3. Hệ thống gửi cho dịch vụ AI dữ liệu của đúng món đó, câu hỏi và ngôn ngữ.<br>4. Dịch vụ AI trả lời chỉ dựa trên dữ liệu được cung cấp.<br>5. Hệ thống hiển thị câu trả lời kèm lưu ý về dị ứng.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>1a. Hết lượt hỏi AI: thông báo và hiển thị mô tả, nguyên liệu có sẵn của món; không gọi dịch vụ AI.<br>3a. Dịch vụ AI lỗi hoặc quá thời gian: hiển thị mô tả và nguyên liệu có sẵn của món.<br>4a. Dữ liệu món không có thông tin khách hỏi: AI nói rõ chưa có thông tin và đề nghị hỏi nhân viên.<br>4b. Câu hỏi ngoài thực đơn: AI từ chối lịch sự và gợi ý hỏi về món.<br>4c. Khách hỏi về dị ứng: hệ thống trả lời cố định là hãy hỏi nhân viên để xác nhận, không để AI kết luận món có an toàn hay không.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Thời gian chờ tối đa 10 giây. Mỗi lượt hỏi được tính vào giới hạn của thiết bị.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="428-u008---xử-lý-đơn-ở-bếp">4.2.8. U008 - Xử lý đơn ở bếp</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U008</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Xử lý đơn ở bếp</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Nhân viên bếp xem đơn mới, đọc ghi chú của khách, đổi trạng thái món và báo hết món.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Nhân viên bếp</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Nhân viên bếp đã đăng nhập (U014).</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Trạng thái món được cập nhật và khách của bàn thấy ngay.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Nhân viên bếp mở màn hình bếp.<br>2. Hệ thống liệt kê các món chưa xong theo thứ tự gửi, nhóm theo bàn, ghi chú của khách in đậm cạnh món. Món vừa xong hiện thêm ở mục "Vừa xong" trong 10 phút.<br>3. Đơn mới xuất hiện ngay và được đánh dấu "Mới".<br>4. Nhân viên bấm "Bắt đầu" để chuyển món sang Đang làm.<br>5. Khi làm xong, nhân viên bấm "Xong".<br>6. Hệ thống ghi thời điểm đổi trạng thái và đẩy cho khách.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>4a. Hết nguyên liệu: nhân viên bấm "Hết món". Món chuyển sang Hết, khách không gọi được nữa. Hệ thống liệt kê các món đang Chờ của món này để nhân viên huỷ (U009).<br>5a. Bấm nhầm "Xong": nhân viên mở mục "Vừa xong" và đưa món về Đang làm trong vòng 10 phút.<br>2a. Hai nhân viên cùng đổi một món: hệ thống chỉ nhận thay đổi hợp lệ đến trước, người đến sau nhận thông báo "món đã được cập nhật".<br>3a. Mất kết nối: hiển thị cảnh báo, tự nối lại và tải lại danh sách.<br>4b. Có nguyên liệu trở lại: nhân viên bấm "Còn món", khách gọi được món đó.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Đơn mới hiện trên màn hình bếp trong 3 giây. Chỉ vai trò bếp được đổi trạng thái món.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="429-u009---huỷ-món">4.2.9. U009 - Huỷ món</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U009</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Huỷ món</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Nhân viên huỷ một món khi khách đổi ý hoặc món hết nguyên liệu. Chỉ huỷ được món còn ở trạng thái Chờ.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Nhân viên bếp, Thu ngân</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Món đang ở trạng thái Chờ. Phiên đang Đang phục vụ.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Món ở trạng thái Huỷ, không tính vào tổng tiền. Khách thấy món bị huỷ.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Nhân viên chọn món trong màn hình bếp, hoặc trong màn hình xem đơn của bàn (thu ngân).<br>2. Nhân viên bấm "Huỷ món".<br>3. Nhân viên chọn hoặc nhập lý do.<br>4. Nhân viên xác nhận.<br>5. Hệ thống đổi món sang Huỷ, ghi người huỷ, lý do, thời điểm và trừ món khỏi tổng tiền.<br>6. Hệ thống báo cho khách của bàn.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>1a. Món đã ở trạng thái Đang làm hoặc Xong: hệ thống không cho huỷ. Nhân viên xử lý trực tiếp với khách ngoài hệ thống.<br>1b. Phiên đã chốt đơn: thu ngân cần mở lại phiên (U011, 3c) trước khi huỷ.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Mọi lần huỷ đều được ghi lại để kiểm tra sau.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="4210-u010---chốt-đơn-và-thanh-toán">4.2.10. U010 - Chốt đơn và thanh toán</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U010</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Chốt đơn và thanh toán</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Khách xác nhận ngừng gọi món, xem tổng tiền và chọn trả tiền mặt hoặc chuyển khoản bằng mã QR ngân hàng.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Khách</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Thiết bị đã vào bàn. Phiên đang Đang phục vụ. Có ít nhất một món chưa huỷ.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Phiên chuyển sang Đã chốt, bàn sang Chờ thanh toán, hoá đơn được tạo. Khách có mã QR hoặc đang chờ trả tiền mặt tại quầy.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Khách bấm "Chốt đơn và thanh toán".<br>2. Hệ thống hiển thị tổng tiền tạm và cảnh báo sau khi chốt sẽ không gọi thêm được.<br>3. Khách xác nhận.<br>4. Hệ thống đổi phiên sang Đã chốt, bàn sang Chờ thanh toán và tạo hoá đơn gộp các món chưa huỷ, tính theo giá lúc đặt.<br>5. Khách chọn hình thức thanh toán. Với chuyển khoản, tiếp tục bước 6; với tiền mặt, sang 5a.<br>6. Hệ thống tạo mã QR VietQR chứa tài khoản của quán, số tiền và mã hoá đơn, rồi hiển thị cùng tổng tiền.<br>7. Khách quét QR bằng ứng dụng ngân hàng và chuyển khoản.<br>8. Khách bấm "Tôi đã chuyển khoản". Màn hình hiển thị "Chờ thu ngân xác nhận" và thu ngân thấy bàn này được đánh dấu nổi bật.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>1a. Còn món đang Chờ hoặc Đang làm: vẫn cho chốt, hệ thống nhắc "còn món chưa xong" và tính tiền cả các món đó.<br>3a. Khách bấm "Quay lại": phiên vẫn Đang phục vụ.<br>4a. Có đơn đang gửi cùng lúc với lệnh chốt: server xử lý lần lượt, đơn đến sau khi phiên đã chốt bị từ chối theo U004 (6a).<br>5a. Khách chọn "Tiền mặt": hiển thị "Vui lòng thanh toán tại quầy", bàn vào danh sách chờ thu của thu ngân, đánh dấu tiền mặt.<br>6a. Quán chưa cấu hình tài khoản nhận tiền: không tạo QR, chỉ cho chọn tiền mặt.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Tổng tiền bằng tổng của số lượng nhân giá lúc đặt. Việc chốt đơn và tạo hoá đơn nằm trong một giao dịch CSDL. Hiển thị QR trong 3 giây.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="4211-u011---xác-nhận-thanh-toán-và-đóng-bàn">4.2.11. U011 - Xác nhận thanh toán và đóng bàn</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U011</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Xác nhận thanh toán và đóng bàn</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Thu ngân kiểm tra đã nhận tiền, xác nhận thanh toán. Hệ thống đóng phiên, xoá mã cũ và đưa bàn về Trống.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Thu ngân</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Thu ngân đã đăng nhập (U014). Bàn đang Chờ thanh toán.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Hoá đơn ở trạng thái Đã thanh toán. Phiên Đã đóng, mã và token bị thu hồi, bàn Trống.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Thu ngân mở danh sách bàn và thấy bàn Chờ thanh toán, kèm hình thức khách đã chọn.<br>2. Thu ngân mở chi tiết hoá đơn (món, số lượng, giá, tổng).<br>3. Thu ngân kiểm tra đã nhận tiền: nhận tiền mặt, hoặc đối chiếu tin nhắn ngân hàng theo số tiền và mã hoá đơn.<br>4. Thu ngân bấm "Xác nhận đã nhận tiền". Hình thức thanh toán mặc định là hình thức khách đã chọn.<br>5. Hệ thống ghi hoá đơn Đã thanh toán, người xác nhận, hình thức, thời điểm. Phiên chuyển Đã đóng, mã và token bị thu hồi, bàn về Trống.<br>6. Màn hình của khách chuyển sang lời cảm ơn.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>3a. Chưa thấy tiền: thu ngân không xác nhận. Hoá đơn vẫn Chờ thanh toán và bàn không tự đóng.<br>3b. Khách chuyển thiếu hoặc thừa: thu ngân xử lý trực tiếp với khách. Hệ thống không ghi nhận thanh toán một phần, chỉ xác nhận khi đủ.<br>3c. Khách muốn gọi thêm trước khi thu ngân xác nhận: thu ngân bấm "Mở lại phiên". Nếu khách đã bấm "Tôi đã chuyển khoản", hệ thống cảnh báo và thu ngân phải xác nhận cảnh báo mới mở lại được. Hoá đơn tạm bị huỷ, phiên và bàn về Đang phục vụ, khách gọi thêm được. Sau đó khách chốt lại, hệ thống tạo hoá đơn mới và thu ngân đối chiếu khoản đã chuyển với hoá đơn mới.<br>4a. Hai thu ngân cùng xác nhận: chỉ lần đầu thành công, người sau nhận thông báo hoá đơn đã thanh toán.<br>4b. Khách trả khác hình thức đã chọn (ví dụ chọn chuyển khoản nhưng trả tiền mặt): thu ngân đổi hình thức trước khi xác nhận, hệ thống ghi lại việc đổi.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Chỉ vai trò thu ngân được xác nhận thanh toán. Hệ thống không tự đóng bàn khi chưa có xác nhận. Mọi xác nhận được ghi lại.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="4212-u012---quản-lý-thực-đơn">4.2.12. U012 - Quản lý thực đơn</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U012</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Quản lý thực đơn</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Quản lý thêm, sửa, ẩn món và nhập thông tin món bằng từng ngôn ngữ. Thông tin này cũng là dữ liệu cho AI.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Quản lý</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Quản lý đã đăng nhập (U014).</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Thực đơn được cập nhật và khách thấy thay đổi ở lần tải kế tiếp.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Quản lý mở "Quản lý thực đơn".<br>2. Hệ thống hiển thị danh sách món, có tìm kiếm và lọc theo danh mục.<br>3. Quản lý bấm "Thêm món" hoặc chọn một món để sửa.<br>4. Quản lý chọn danh mục, nhập tên, mô tả, nguyên liệu chính bằng tiếng Việt và tiếng Anh, giá, ảnh, thẻ vị, mức cay, chế độ ăn phù hợp.<br>5. Quản lý bấm "Lưu".<br>6. Hệ thống kiểm tra hợp lệ, lưu và hiển thị món cho khách.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>5a. Thiếu trường bắt buộc (tên tiếng Việt, giá, danh mục) hoặc giá nhỏ hơn hoặc bằng 0: báo lỗi từng trường.<br>5b. Thiếu bản tiếng Anh: vẫn lưu, cảnh báo món sẽ hiện tiếng Việt khi khách chọn tiếng Anh.<br>3a. Ẩn hoặc hiện món: món ẩn không hiện cho khách, đơn cũ không đổi.<br>3b. Đổi giá: chỉ áp dụng cho đơn mới, đơn và hoá đơn đã có giữ giá cũ.<br>3c. Bật "Hết món" hoặc "Còn món" thủ công.<br>3d. Món đã từng nằm trong đơn: không xoá hẳn, chỉ cho ẩn.<br>3e. Món chưa từng nằm trong đơn: quản lý có thể xoá hẳn.<br>3f. Tạo, sửa hoặc xoá danh mục: tên danh mục nhập bằng tiếng Việt và tiếng Anh, danh mục còn món thì không xoá được.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Chỉ vai trò quản lý gọi được các API này, kiểm tra ở backend.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="4213-u013---quản-lý-bàn-mã-qr-và-tài-khoản-nhận-tiền">4.2.13. U013 - Quản lý bàn, mã QR và tài khoản nhận tiền</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U013</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Quản lý bàn, mã QR và tài khoản nhận tiền</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Quản lý tạo bàn, lấy mã QR để in dán lên bàn và nhập tài khoản ngân hàng dùng để tạo QR thanh toán.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Quản lý</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Quản lý đã đăng nhập (U014).</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Mỗi bàn có một mã QR riêng. Tài khoản nhận tiền được lưu để tạo QR thanh toán.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Quản lý mở "Quản lý bàn".<br>2. Quản lý bấm "Thêm bàn" và nhập tên bàn, khu vực.<br>3. Hệ thống tạo bàn và sinh mã QR chứa đường dẫn kèm mã bàn.<br>4. Quản lý xem và tải ảnh QR để in.<br>5. Quản lý mở "Tài khoản nhận tiền", nhập ngân hàng, số tài khoản, tên chủ tài khoản và lưu.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>2a. Trùng tên bàn: báo lỗi.<br>3a. Quản lý nghi QR bị lộ và bấm "Tạo lại QR": đường dẫn mới được tạo, QR cũ ngừng dùng. Chỉ làm được khi bàn đang Trống, nếu không hệ thống từ chối để khách đang ngồi không bị mất đường dẫn.<br>4a. Xoá bàn đang phục vụ hoặc chờ thanh toán: hệ thống từ chối.<br>4b. Xoá bàn đã từng có hoá đơn: bàn chuyển sang ngừng sử dụng, vẫn giữ lịch sử hoá đơn.<br>5a. Số tài khoản sai định dạng: báo lỗi.<br>5b. Đổi tài khoản khi đang có hoá đơn chờ thanh toán: các hoá đơn đó vẫn dùng tài khoản cũ.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Thông tin tài khoản ngân hàng chỉ quản lý được xem và sửa.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="4214-u014---đăng-nhập-và-phân-quyền">4.2.14. U014 - Đăng nhập và phân quyền</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U014</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Đăng nhập và phân quyền</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Nhân viên đăng nhập và chỉ thấy, chỉ dùng được các chức năng đúng với vai trò của mình.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Nhân viên bếp, Thu ngân, Quản lý</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Nhân viên đã có tài khoản và không bị khoá.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Nhân viên vào màn hình đúng vai trò.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Nhân viên mở trang đăng nhập.<br>2. Nhân viên nhập tên đăng nhập và mật khẩu.<br>3. Hệ thống kiểm tra thông tin.<br>4. Hệ thống tạo phiên làm việc và chuyển tới màn hình theo vai trò: bếp, thu ngân hoặc quản lý.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>3a. Sai tên hoặc mật khẩu: báo lỗi chung, không nói rõ cái nào sai.<br>3b. Sai 5 lần liên tiếp: tạm khoá đăng nhập tài khoản đó vài phút, tự mở lại khi hết thời gian.<br>3c. Tài khoản bị quản lý khoá: báo liên hệ quản lý. Tài khoản đang bị tạm khoá do sai mật khẩu: báo thời gian còn lại.<br>4a. Nhân viên gọi một API không thuộc quyền của mình: hệ thống từ chối. Việc kiểm tra quyền nằm ở backend, không chỉ ẩn nút trên giao diện.<br>4b. Quá 8 giờ không thao tác (cấu hình được): phiên làm việc hết hạn, yêu cầu đăng nhập lại.<br>4c. Nhân viên đăng nhập bằng mật khẩu ban đầu hoặc mật khẩu vừa được đặt lại: hệ thống yêu cầu đổi mật khẩu trước khi vào.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Mật khẩu lưu dưới dạng băm. Dùng HTTPS khi triển khai công khai.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="4215-u015---quản-lý-tài-khoản-nhân-viên">4.2.15. U015 - Quản lý tài khoản nhân viên</h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Use case ID</th>
+<th><strong>U015</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tên use case</td>
+<td>Quản lý tài khoản nhân viên</td>
+</tr>
+<tr>
+<td>Tóm tắt</td>
+<td>Quản lý tạo tài khoản cho nhân viên, gán vai trò, đặt lại mật khẩu và khoá hoặc mở khoá tài khoản khi cần.</td>
+</tr>
+<tr>
+<td>Tác nhân</td>
+<td>Quản lý</td>
+</tr>
+<tr>
+<td>Điều kiện tiên quyết</td>
+<td>Quản lý đã đăng nhập (U014).</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>Nhân viên có tài khoản với vai trò đã gán hoặc bị khoá truy cập.</td>
+</tr>
+<tr>
+<td>Kịch bản chính</td>
+<td>1. Quản lý mở "Tài khoản nhân viên".<br>2. Quản lý bấm "Thêm tài khoản", nhập tên đăng nhập, họ tên, mật khẩu ban đầu và chọn vai trò (bếp, thu ngân, quản lý).<br>3. Hệ thống kiểm tra và lưu, mật khẩu được băm.<br>4. Quản lý có thể đổi vai trò, đặt lại mật khẩu, khoá hoặc mở khoá tài khoản.</td>
+</tr>
+<tr>
+<td>Kịch bản phụ</td>
+<td>3a. Tên đăng nhập đã tồn tại: báo lỗi.<br>3b. Mật khẩu quá ngắn (dưới 8 ký tự): báo lỗi.<br>4a. Quản lý khoá hoặc đổi vai trò của tài khoản quản lý cuối cùng khiến hệ thống không còn tài khoản quản lý nào: hệ thống từ chối.</td>
+</tr>
+<tr>
+<td>Ràng buộc phi chức năng</td>
+<td>Chỉ quản lý được thao tác. Backend đọc vai trò và trạng thái tài khoản từ CSDL ở mỗi yêu cầu, nên đổi vai trò hoặc khoá tài khoản có hiệu lực ngay.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-bản-mẫu-prototype">5. Bản mẫu (Prototype)</h2>
+<p>Các wireframe dưới đây vẽ bằng ký tự, thể hiện bố cục và các thành phần chính của từng màn hình. Màn hình của khách (M01 đến M07) vẽ theo chiều rộng điện thoại, màn hình nhân viên (M08 đến M14) rộng hơn. Mỗi wireframe ghi rõ use case mà nó phục vụ. Mỗi wireframe là một ảnh chụp ở một thời điểm khác nhau trong buổi phục vụ, nên dữ liệu mẫu giữa các màn hình (ví dụ Bàn 05 ở M02, M08, M09) không nhất thiết cùng một lúc.</p>
+<h3 id="51-màn-hình-của-khách">5.1. Màn hình của khách</h3>
+<p><strong>M01. Khách - Thực đơn</strong> (use case: U001, U006, U007)</p>
+<pre class="wf"><code>┌───────────────────────────────────────────┐
+│ Thực đơn - Bàn 05            [VI | EN]    │
+├───────────────────────────────────────────┤
+│ [ Gợi ý cho tôi (AI) ]                    │
+│ Danh mục: [Món chính] Đồ uống Tráng miệng │
+├───────────────────────────────────────────┤
+│ ┌──────┐ Bún bò Huế            45.000đ    │
+│ │ ảnh  │ Cay vừa | nước dùng đậm đà       │
+│ └──────┘ [ + Thêm ]  [ Hỏi AI ]           │
+│ ┌──────┐ Gỏi cuốn tôm thịt     30.000đ    │
+│ │ ảnh  │ Không cay | ăn lạnh              │
+│ └──────┘ [ + Thêm ]  [ Hỏi AI ]           │
+│ ┌──────┐ Canh chua cá          55.000đ    │
+│ │ ảnh  │ Chua nhẹ | có nước               │
+│ └──────┘ [ + Thêm ]  [ Hỏi AI ]           │
+│ ┌──────┐ Cơm sườn nướng        50.000đ    │
+│ │ ảnh  │ HẾT MÓN                          │
+│ └──────┘                                  │
+├───────────────────────────────────────────┤
+│ [ Giỏ hàng (2) ]        [ Gọi món ]       │
+└───────────────────────────────────────────┘
+</code></pre>
+<p><strong>M02. Khách - Nhập mã vào bàn</strong> (use case: U003)</p>
+<pre class="wf"><code>┌────────────────────────────────────────┐
+│ Vào bàn 05                             │
+├────────────────────────────────────────┤
+│                                        │
+│ Nhập mã do nhân viên đưa:              │
+│                                        │
+│    [ 7 ] [ 3 ] [ 1 ] [ _ ] [ _ ] [ _ ] │
+│                                        │
+│ Sai 1 lần. Bạn còn 4 lần thử.          │
+│                                        │
+│         [ Xác nhận ]                   │
+│                                        │
+│ Chưa có mã? Vui lòng gọi nhân viên.    │
+└────────────────────────────────────────┘
+</code></pre>
+<p><strong>M03. Khách - Giỏ hàng và ghi chú</strong> (use case: U004)</p>
+<pre class="wf"><code>┌────────────────────────────────────────┐
+│ Giỏ hàng - Bàn 05                      │
+├────────────────────────────────────────┤
+│ Bún bò Huế                  45.000đ    │
+│   Ghi chú: [ ít cay, không hành ]      │
+│   (18/200 ký tự)                       │
+│   [ - ]  1  [ + ]          [ Xoá ]     │
+├────────────────────────────────────────┤
+│ Gỏi cuốn tôm thịt           30.000đ    │
+│   Ghi chú: [                      ]    │
+│   [ - ]  1  [ + ]          [ Xoá ]     │
+├────────────────────────────────────────┤
+│ Tạm tính:                   75.000đ    │
+│                                        │
+│         [ Gửi đơn ]                    │
+└────────────────────────────────────────┘
+</code></pre>
+<p><strong>M04. Khách - Gợi ý món bằng AI</strong> (use case: U006)</p>
+<pre class="wf"><code>┌─────────────────────────────────────────┐
+│ Gợi ý cho tôi                           │
+├─────────────────────────────────────────┤
+│ Khẩu vị: [x] Cay  [ ] Ngọt  [x] Chua    │
+│           [ ] Mặn                       │
+│ Chế độ ăn: (x) Không  ( ) Ăn chay       │
+│ Ngân sách mỗi món: [ 60.000 ] đ         │
+│ Ghi thêm: [ muốn món có nước nóng    ]  │
+│               [ Gợi ý ]                 │
+├─────────────────────────────────────────┤
+│ 1. Bún bò Huế               45.000đ     │
+│    Vì: cay vừa, có nước, đúng ngân sách │
+│    [ Thêm vào giỏ ]  [ Hỏi AI ]         │
+│ 2. Canh chua cá             55.000đ     │
+│    Vì: vị chua, có nước, đúng ngân sách │
+│    [ Thêm vào giỏ ]  [ Hỏi AI ]         │
+│ Gợi ý không thay thế thông tin dị ứng.  │
+└─────────────────────────────────────────┘
+</code></pre>
+<p><strong>M05. Khách - Hỏi đáp về món</strong> (use case: U007)</p>
+<pre class="wf"><code>┌──────────────────────────────────────────┐
+│ Hỏi AI - Bún bò Huế                      │
+├──────────────────────────────────────────┤
+│ [Món là gì?] [Vị ra sao?] [Nguyên liệu?] │
+│ [Cay mức nào?] [Ăn thế nào?]             │
+├──────────────────────────────────────────┤
+│ Bạn: Món này có cay không?               │
+│                                          │
+│ AI: Món có mức cay vừa. Nước dùng đậm    │
+│     đà, ăn kèm bún và thịt bò.           │
+│                                          │
+│ [ Nhập câu hỏi (tối đa 300 ký tự) ]      │
+│                           [ Gửi ]        │
+│ Hỏi về dị ứng: vui lòng hỏi nhân viên.   │
+└──────────────────────────────────────────┘
+</code></pre>
+<p><strong>M06. Khách - Đơn của bàn và chốt đơn</strong> (use case: U005, U010)</p>
+<pre class="wf"><code>┌────────────────────────────────────────┐
+│ Đơn của bàn 05                         │
+├────────────────────────────────────────┤
+│ Bún bò Huế x1             [Đang làm]   │
+│   Ghi chú: ít cay, không hành          │
+│ Gỏi cuốn tôm thịt x1      [Xong]       │
+│ Trà đá x2                 [Chờ]        │
+│ Cơm sườn nướng x1         [Huỷ]        │
+│   Lý do: hết nguyên liệu               │
+├────────────────────────────────────────┤
+│ Tạm tính (không gồm món huỷ): 85.000đ  │
+│                                        │
+│ [ Gọi thêm món ]   [ Chốt đơn ]        │
+└────────────────────────────────────────┘
+</code></pre>
+<p><strong>M07. Khách - Thanh toán</strong> (use case: U010)</p>
+<pre class="wf"><code>┌────────────────────────────────────────┐
+│ Thanh toán - Bàn 05                    │
+├────────────────────────────────────────┤
+│ Hoá đơn: HD0123      Tổng: 85.000đ     │
+│ ( ) Tiền mặt    (x) Chuyển khoản       │
+│                                        │
+│         ┌────────────────┐             │
+│         │ ## .. ## . ## │              │
+│         │ .. ## .. # .. │              │
+│         │ ## . ## .. ## │              │
+│         └────────────────┘             │
+│ Quét bằng ứng dụng ngân hàng.          │
+│ Nội dung chuyển khoản: HD0123          │
+│                                        │
+│ [ Tôi đã chuyển khoản ]                │
+│ Trạng thái: chờ thu ngân xác nhận      │
+└────────────────────────────────────────┘
+</code></pre>
+<h3 id="52-màn-hình-của-nhân-viên">5.2. Màn hình của nhân viên</h3>
+<p><strong>M08. Nhân viên bếp - Màn hình bếp</strong> (use case: U008, U009)</p>
+<pre class="wf"><code>┌───────────────────────────────────────────────────────────────┐
+│ Màn hình bếp          Kết nối: tốt   [ Hết/Còn món ]          │
+├───────────────────────────────────────────────────────────────┤
+│ [ Đang xử lý ]  [ Vừa xong ]                                  │
+├───────────────────────────────────────────────────────────────┤
+│ MỚI  Bàn 05  14:02  Bún bò Huế x1      [ Bắt đầu ]            │
+│      Ghi chú: ÍT CAY, KHÔNG HÀNH         [ Huỷ ]              │
+├───────────────────────────────────────────────────────────────┤
+│      Bàn 02  13:58  Gỏi cuốn x2 (Đang làm)  [ Xong ]          │
+├───────────────────────────────────────────────────────────────┤
+│      Bàn 07  13:55  Cơm sườn x1         [ Bắt đầu ]           │
+│      Ghi chú: thêm trứng ốp la           [ Huỷ ]              │
+└───────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>M09. Thu ngân - Danh sách bàn</strong> (use case: U002, U011)</p>
+<pre class="wf"><code>┌──────────────────────────────────────────────────────────────┐
+│ Danh sách bàn                       [ Làm mới ]              │
+├──────────────────────────────────────────────────────────────┤
+│ Bàn 01  [Trống]                       [ Mở bàn ]             │
+│ Bàn 02  [Đang phục vụ]  Mã: 482915                           │
+│                        [ Xem đơn ]  [ Cấp mã mới ]           │
+│ Bàn 05  [Chờ thanh toán] Chuyển khoản, khách báo đã chuyển   │
+│                                       [ Xem hoá đơn ]        │
+│ Bàn 07  [Đang phục vụ]  Mã: 205873                           │
+│                        [ Xem đơn ]  [ Cấp mã mới ]           │
+│ Bàn 09  [Chờ thanh toán] Tiền mặt     [ Xem hoá đơn ]        │
+└──────────────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>M10. Thu ngân - Hoá đơn của bàn</strong> (use case: U011, U009)</p>
+<pre class="wf"><code>┌──────────────────────────────────────────┐
+│ Hoá đơn HD0123 - Bàn 05                  │
+├──────────────────────────────────────────┤
+│ Bún bò Huế        x1   45.000đ   [ Huỷ ] │
+│ Gỏi cuốn tôm thịt x1   30.000đ   [ Huỷ ] │
+│ Trà đá            x2   10.000đ   [ Huỷ ] │
+│ (Cơm sườn nướng x1 - đã huỷ, không tính) │
+├──────────────────────────────────────────┤
+│ Tổng cộng:                  85.000đ      │
+│ Hình thức: Chuyển khoản     [ Đổi ]      │
+│ (khách báo đã chuyển lúc 14:20)          │
+│                                          │
+│ [ Xác nhận đã nhận tiền ]                │
+│ [ Mở lại phiên ]                         │
+└──────────────────────────────────────────┘
+</code></pre>
+<p><strong>M11. Quản lý - Thêm hoặc sửa món</strong> (use case: U012)</p>
+<pre class="wf"><code>┌──────────────────────────────────────────────┐
+│ Thêm hoặc sửa món                            │
+├──────────────────────────────────────────────┤
+│ Danh mục:        [ Món chính         v ]     │
+│ Tên (Việt):      [ Bún bò Huế          ]     │
+│ Tên (Anh):       [ Hue beef noodle soup ]    │
+│ Mô tả (Việt):    [ Bún nước dùng sả, ớt ]    │
+│ Mô tả (Anh):     [ Spicy lemongrass...  ]    │
+│ Nguyên liệu (Việt): [ bún, bò, giò, sả   ]   │
+│ Nguyên liệu (Anh):  [ noodles, beef, pork  ] │
+│ Giá:             [ 45000 ] đ                 │
+│ Ảnh:             [ Chọn ảnh ]                │
+│ Thẻ vị:  [x] Cay [ ] Ngọt [ ] Chua [x] Mặn   │
+│ Mức cay: ( ) 0  ( ) 1  (x) 2  ( ) 3          │
+│ Chế độ ăn phù hợp: [ ] Ăn chay               │
+│ Hiển thị:   (x) Hiện  ( ) Ẩn                 │
+│ Tình trạng: (x) Còn   ( ) Hết                │
+│         [ Lưu ]    [ Huỷ ]                   │
+└──────────────────────────────────────────────┘
+</code></pre>
+<p><strong>M12. Quản lý - Bàn, QR và tài khoản nhận tiền</strong> (use case: U013)</p>
+<pre class="wf"><code>┌────────────────────────────────────────────────────┐
+│ Quản lý bàn                                        │
+├────────────────────────────────────────────────────┤
+│ [ + Thêm bàn ]                                     │
+│ Bàn 01  Khu A  [ Tải QR ] [ Tạo lại QR ] [ Sửa ]   │
+│ Bàn 02  Khu A  [ Tải QR ] [ Tạo lại QR ] [ Sửa ]   │
+│ Bàn 03  Khu B  [ Tải QR ] [ Tạo lại QR ] [ Xoá ] │
+├────────────────────────────────────────────────────┤
+│ Tài khoản nhận tiền                                │
+│ Ngân hàng:        [ ........................ ]     │
+│ Số tài khoản:     [ ........................ ]     │
+│ Tên chủ tài khoản: [ ....................... ]     │
+│                             [ Lưu ]                │
+└────────────────────────────────────────────────────┘
+</code></pre>
+<p><strong>M13. Nhân viên - Đăng nhập</strong> (use case: U014)</p>
+<pre class="wf"><code>┌────────────────────────────────────────┐
+│ Đăng nhập nhân viên                    │
+├────────────────────────────────────────┤
+│                                        │
+│ Tên đăng nhập: [                    ]  │
+│ Mật khẩu:      [ ********           ]  │
+│                                        │
+│         [ Đăng nhập ]                  │
+│                                        │
+└────────────────────────────────────────┘
+</code></pre>
+<p><strong>M14. Quản lý - Tài khoản nhân viên</strong> (use case: U015)</p>
+<pre class="wf"><code>┌────────────────────────────────────────────────┐
+│ Tài khoản nhân viên                            │
+├────────────────────────────────────────────────┤
+│ [ + Thêm tài khoản ]                           │
+│ thungan01  Nguyễn A  [Thu ngân v]  [ Khoá ]    │
+│ bep01      Trần B    [Bếp       v]  [ Khoá ]   │
+│ quanly     Lê C      [Quản lý   v]             │
+│ Chọn tài khoản: [ thungan01 v ]                │
+│ [ Đặt lại mật khẩu ]  [ Mở khoá ]              │
+└────────────────────────────────────────────────┘
+</code></pre>
+</main></body></html>
