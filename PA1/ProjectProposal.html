@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Proposal</title><style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#57606a;--line:#d0d7de;--head:#f6f8fa;--accent:#0b5cad}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9da7b3;--line:#30363d;--head:#161b22;--accent:#58a6ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.9rem;border-bottom:3px solid var(--accent);padding-bottom:.4em;margin-top:0}
+h2{font-size:1.4rem;margin-top:2.2em;border-bottom:1px solid var(--line);padding-bottom:.25em;color:var(--accent)}
+h3{font-size:1.15rem;margin-top:1.6em}
+h4{font-size:1rem;margin-top:1.4em;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:1em 0;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--head)}
+tbody tr:nth-child(even){background:var(--head)}
+pre{background:var(--head);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto;font-size:.85rem;line-height:1.45}
+code{font-family:ui-monospace,Consolas,monospace}
+ul{padding-left:1.4em}
+@media print{main{max-width:none;padding:0}h2{break-after:avoid}table,pre{break-inside:avoid}}
+</style></head><body><main>
+<h1>Project Proposal: QR-Based Table and Order Management System with AI Dish Advisor for Restaurants</h1>
+<p>Môn: Nhập môn Công nghệ phần mềm. Quy trình: Waterfall.</p>
+<h2>1. Bảng đánh giá thành viên</h2>
+<table>
+<thead>
+<tr>
+<th>MSSV</th>
+<th>Họ tên</th>
+<th>% đóng góp (tối đa 100%)</th>
+<th>Chữ ký</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24120349</td>
+<td>Bùi Tấn Kiên</td>
+<td>100%</td>
+<td>Kiên</td>
+</tr>
+<tr>
+<td>24120258</td>
+<td>Nguyễn Hoàng Kỳ Anh</td>
+<td>100%</td>
+<td>Anh</td>
+</tr>
+<tr>
+<td>24120407</td>
+<td>Nguyễn Dương Hoàng Phi</td>
+<td>100%</td>
+<td>Phi</td>
+</tr>
+<tr>
+<td>24120314</td>
+<td>Nguyễn Minh Hoàng</td>
+<td>100%</td>
+<td>Hoàng</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Phát biểu bài toán sơ lược</h2>
+<p>Ở các quán ăn nhỏ, nhân viên thường ghi order ra giấy rồi chạy xuống bếp. Cách này hay ghi sai hoặc thất lạc đơn, bếp không biết đơn nào đến trước, và khách muốn gọi thêm món thì phải đợi nhân viên rảnh. Giờ đông khách thì quán thiếu người nên tình trạng còn tệ hơn. Ngoài ra, khách mới đến lần đầu thường khó chọn món khi thực đơn dài mà không ai tư vấn, và khách nước ngoài không đọc được thực đơn chỉ có tiếng Việt.</p>
+<p>Nhóm làm một web app để giải quyết các việc đó. Khách quét mã QR dán trên bàn để xem thực đơn. Khi khách ngồi vào, thu ngân mở bàn và đưa một mã truy cập. Khách nhập mã này để gọi món trên điện thoại, có thể ghi chú riêng cho từng món (ví dụ ít cay, không hành). Đơn đến thẳng màn hình bếp, ghi chú nằm ngay cạnh món. Khách chưa biết chọn gì có thể nhập khẩu vị để AI gợi ý, hoặc hỏi AI về một món chưa biết. Ăn xong, khách tự chốt đơn trên điện thoại, hệ thống gộp các đơn của bàn thành một hoá đơn và hiện mã QR chuyển khoản, hoặc khách chọn trả tiền mặt. Thu ngân xác nhận đã nhận tiền thì bàn được đóng. Quản lý lo phần thực đơn và bàn.</p>
+<p>Phần mềm có bốn nhóm người dùng: khách, nhân viên bếp, thu ngân và quản lý.</p>
+<p><strong>Môi trường hoạt động</strong>
+- Khách dùng trình duyệt trên điện thoại (Chrome, Safari), không cần cài ứng dụng.
+- Nhân viên dùng trình duyệt trên máy tính bảng hoặc máy tính ở bếp và quầy.
+- Server chạy trên máy chủ Windows (Windows Server), có kết nối Internet.</p>
+<p><strong>Ràng buộc thiết kế và triển khai</strong>
+- Web app, ưu tiên hiển thị tốt trên điện thoại.
+- Frontend dùng React, backend dùng Node.js (Express), cơ sở dữ liệu PostgreSQL. Đơn mới và trạng thái món được cập nhật thời gian thực bằng WebSocket (Socket.IO).
+- Thanh toán bằng tiền mặt hoặc chuyển khoản. Với chuyển khoản, hệ thống tạo mã QR theo chuẩn VietQR, có sẵn số tiền và mã hoá đơn. Nhóm không tích hợp cổng thanh toán và không tự đối soát với ngân hàng, nên thu ngân xác nhận đã nhận tiền bằng tay.
+- AI gợi ý món dùng mô hình ngôn ngữ lớn (LLM) qua API bên ngoài, nên server cần có Internet. Nếu dịch vụ AI lỗi, khách vẫn gọi món và thanh toán bình thường.
+- Giao diện khách và thực đơn có tiếng Việt và tiếng Anh. Giao diện nhân viên chỉ có tiếng Việt.
+- Phạm vi một quán, một chi nhánh.
+- Tài liệu viết bằng markdown kèm html, mã nguồn quản lý bằng Git.</p>
+<p><strong>Ngoài phạm vi:</strong> quản lý kho, nhân sự và lương, đặt bàn trước, giao hàng, khuyến mãi, thống kê doanh thu, tự động đối soát thanh toán, huấn luyện mô hình AI riêng, ngôn ngữ ngoài tiếng Việt và tiếng Anh, tài khoản khách hàng, ứng dụng mobile riêng.</p>
+<p><strong>Hai tình huống sử dụng thực tế</strong></p>
+<ol>
+<li>Trưa đông, nhóm bốn bạn sinh viên ngồi vào bàn. Thu ngân mở bàn và đưa mã, cả nhóm quét QR rồi nhập mã. Một bạn chưa biết một món nên hỏi AI, sau đó gọi món kèm ghi chú "ít cay, không hành". Ăn xong, một bạn chốt đơn và quét QR chuyển khoản.</li>
+<li>Giờ cao điểm buổi tối, bếp thấy đơn theo thứ tự đến, ghi chú nằm ngay cạnh món. Thu ngân thấy bàn nào đang chờ thanh toán, nhận tiền rồi bấm xác nhận. Bàn về trạng thái trống và mã cũ bị xoá. Nếu ai đó quét lại QR của bàn đó sau khi khách đã về thì không gọi món được.</li>
+</ol>
+<p><strong>Giải pháp hiện có</strong></p>
+<ul>
+<li>Sapo FnB (QR Order): khách quét QR để xem thực đơn, gọi món, gọi nhân viên và yêu cầu thanh toán. Đây là phần mềm quản lý nhà hàng đầy đủ, nhiều tính năng hơn nhiều so với dự án này.</li>
+<li>iPOS O2O: khách quét QR gọi món mà không cần cài ứng dụng, đơn đồng bộ tới bếp và thu ngân, có gợi ý món bán chạy và combo.</li>
+<li>Gofodi: có menu điện tử, gọi món bằng QR và tạo QR thanh toán theo hoá đơn.</li>
+</ul>
+<p><strong>Điểm khác biệt</strong></p>
+<p>Qua tài liệu giới thiệu của các sản phẩm trên (nhóm chưa dùng thử), nhóm thấy dự án khác ở ba điểm. Thứ nhất, AI gợi ý theo khẩu vị của từng khách và trả lời về món chưa biết bằng tiếng Việt hoặc tiếng Anh. Thứ hai, mỗi lượt khách có một mã truy cập riêng, nên người ngoài quét QR cũng không gọi món được. Thứ ba, hệ thống gọn, dành cho một quán và tự triển khai trên máy chủ riêng.</p>
+<h2>3. Giải pháp đề xuất</h2>
+<h3>3.1. Phần mềm</h3>
+<h4>3.1.1. Danh sách các chức năng phần mềm</h4>
+<p>Bảng câu chuyện người dùng:</p>
+<table>
+<thead>
+<tr>
+<th>Nhu cầu</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Là khách, tôi muốn quét QR ở bàn để xem thực đơn bằng tiếng Việt hoặc tiếng Anh mà không cần tải ứng dụng</td>
+<td>Xem thực đơn qua QR, đa ngôn ngữ</td>
+</tr>
+<tr>
+<td>Là thu ngân, tôi muốn mở bàn khi khách ngồi vào và đưa cho khách mã truy cập, để chỉ người của bàn đó gọi được món</td>
+<td>Mở bàn, cấp mã truy cập</td>
+</tr>
+<tr>
+<td>Là khách, tôi muốn nhập mã của bàn, chọn món, ghi chú riêng cho từng món (ít cay, không hành) rồi gửi đơn, và gọi thêm khi đang ăn</td>
+<td>Gọi món, ghi chú, gọi thêm</td>
+</tr>
+<tr>
+<td>Là khách, tôi muốn biết món của mình đang chờ, đang làm hay đã xong</td>
+<td>Theo dõi trạng thái món</td>
+</tr>
+<tr>
+<td>Là khách, tôi muốn khai báo khẩu vị để được gợi ý món phù hợp, và hỏi AI về món tôi chưa biết</td>
+<td>Gợi ý và hỏi đáp món bằng AI</td>
+</tr>
+<tr>
+<td>Là nhân viên bếp, tôi muốn thấy đơn mới ngay theo thứ tự, kèm ghi chú của khách cạnh món, rồi cập nhật trạng thái và báo hết món</td>
+<td>Nhận đơn thời gian thực, cập nhật trạng thái</td>
+</tr>
+<tr>
+<td>Là khách, tôi muốn chốt đơn, thấy tổng tiền và mã QR ngân hàng để trả ngay, hoặc chọn trả tiền mặt</td>
+<td>Chốt đơn, thanh toán QR hoặc tiền mặt</td>
+</tr>
+<tr>
+<td>Là thu ngân, tôi muốn thấy bàn nào đang chờ thanh toán và xác nhận đã nhận tiền để đóng bàn cho khách mới</td>
+<td>Xác nhận thanh toán, đóng bàn</td>
+</tr>
+<tr>
+<td>Là quản lý, tôi muốn thêm, sửa, ẩn món, đổi giá, nhập mô tả và thẻ vị cho món theo từng ngôn ngữ, và tạo QR cho từng bàn</td>
+<td>Quản lý thực đơn, bàn, QR</td>
+</tr>
+<tr>
+<td>Là nhân viên, tôi muốn đăng nhập để chỉ thấy chức năng thuộc vai trò của mình</td>
+<td>Đăng nhập, phân quyền</td>
+</tr>
+<tr>
+<td>Là khách, tôi muốn gửi đơn và nhận phản hồi trong vòng 3 giây</td>
+<td>Phản hồi nhanh</td>
+</tr>
+</tbody>
+</table>
+<p>Năm chức năng chính và quy định liên quan:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Chức năng</th>
+<th>Quy định</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Gọi món qua QR theo bàn</td>
+<td>Mỗi bàn có một mã QR riêng. Ai cũng xem được thực đơn và hỏi AI, nhưng muốn gọi món thì bàn phải được mở: thu ngân mở bàn, hệ thống tạo mã ngẫu nhiên 6 chữ số, thu ngân đưa mã cho khách. Cả nhóm ngồi cùng bàn dùng chung một mã, gọi vào cùng một phiên và thấy món của cả bàn. Nhập sai quá 5 lần thì bị khoá vài phút. Món đã ẩn hoặc hết thì không gọi được. Ghi chú cho mỗi món tối đa 200 ký tự và không làm đổi giá. Số món mỗi đơn và số đơn gửi mỗi phút đều có giới hạn. Khách tự chọn tiếng Việt hoặc tiếng Anh, món chưa có bản tiếng Anh sẽ hiện bản tiếng Việt.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Xử lý đơn ở bếp theo thời gian thực</td>
+<td>Món có bốn trạng thái: chờ, đang làm, xong, huỷ. Chỉ huỷ được món còn ở trạng thái chờ, và do nhân viên huỷ. Ghi chú của khách hiện ngay cạnh món trên màn hình bếp.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Thanh toán và hoá đơn theo bàn</td>
+<td>Khi khách bấm chốt đơn, hệ thống báo là sau đó không gọi thêm được nữa. Khách xác nhận thì hệ thống cộng tiền các món chưa huỷ của cả bàn, rồi khách chọn tiền mặt hoặc chuyển khoản. Nếu chuyển khoản, mã QR có số tiền và mã hoá đơn hiện ngay trên điện thoại khách. Nếu tiền mặt, bàn hiện trong danh sách chờ thu của thu ngân. Khi thu ngân xác nhận đã nhận tiền, phiên đóng, mã truy cập cũ bị xoá và bàn trống chờ khách mới. Trước lúc đó, thu ngân có thể mở lại phiên nếu khách muốn gọi thêm. Hoá đơn tính theo giá lúc khách đặt món, nên đổi giá sau đó không ảnh hưởng hoá đơn cũ.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Quản lý thực đơn, bàn, QR; đăng nhập, phân quyền</td>
+<td>Có ba vai trò nhân viên: bếp, thu ngân, quản lý. Chỉ quản lý được sửa thực đơn, giá và bàn. Mỗi món có mô tả, nguyên liệu chính, thẻ vị và mức cay do quản lý nhập (tên và mô tả nhập cho từng ngôn ngữ), AI dùng các thông tin này để gợi ý và tư vấn.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Gợi ý và tư vấn món bằng AI</td>
+<td>Khách chọn khẩu vị (cay, ngọt, chua, mặn), chế độ ăn (ví dụ ăn chay) và ngân sách. Server gửi thực đơn đang bán cùng các thông tin này tới dịch vụ AI, nhận lại danh sách món kèm lý do, rồi chỉ giữ những món có trong thực đơn và còn bán. Nếu AI lỗi hoặc trả lời quá chậm, hệ thống lọc món theo thẻ vị. Khách cũng có thể hỏi về món chưa biết (món là gì, vị, nguyên liệu, mức cay, cách ăn). AI chỉ trả lời dựa trên dữ liệu món do quản lý nhập, từ chối câu hỏi ngoài thực đơn, và trả lời bằng ngôn ngữ khách đang chọn. Gợi ý của AI không thay thế thông tin về dị ứng thực phẩm.</td>
+</tr>
+</tbody>
+</table>
+<h4>3.1.2. Kiến trúc tổng thể phần mềm</h4>
+<p>Hệ thống chia ba lớp: giao diện chạy trên trình duyệt, server và cơ sở dữ liệu.</p>
+<pre><code> Điện thoại khách        Màn hình bếp / quầy thu ngân / máy quản lý
+ (trình duyệt)                     (trình duyệt)
+        \                              /
+         \----- HTTP + WebSocket ------/
+                      |
+              Server (Node.js, Express)
+              - API gọi món, thực đơn, hoá đơn, QR thanh toán
+              - Xác thực và phân quyền
+              - Socket.IO đẩy đơn mới / đổi trạng thái
+              - Module AI (gợi ý, tư vấn) -&gt; Dịch vụ AI (LLM API, qua Internet)
+                      |
+               PostgreSQL
+</code></pre>
+<ul>
+<li><strong>Giao diện khách:</strong> mở từ link trong mã QR (link có mã bàn). Dùng cho chức năng 1 và 5, cùng bước chốt đơn và xem QR thanh toán của chức năng 3.</li>
+<li><strong>Giao diện nhân viên:</strong> một web app chung, mỗi vai trò thấy màn hình riêng: bếp (chức năng 2), thu ngân (chức năng 3), quản lý (chức năng 4).</li>
+<li><strong>Server:</strong> xử lý nghiệp vụ, kiểm tra quyền, đọc ghi dữ liệu. Khi có đơn mới hoặc đổi trạng thái món, server đẩy thông báo qua WebSocket tới bếp và khách của bàn đó.</li>
+<li><strong>Module AI:</strong> nằm trong server. Module ghép thực đơn đang bán (kèm mô tả, nguyên liệu) với khẩu vị hoặc câu hỏi của khách, gửi cho dịch vụ AI, rồi kiểm tra kết quả trước khi hiện cho khách (chức năng 5).</li>
+<li><strong>Cơ sở dữ liệu:</strong> lưu thực đơn (tên và mô tả theo từng ngôn ngữ), bàn, phiên gọi món, đơn, hoá đơn, tài khoản.</li>
+</ul>
+<h3>3.2. Phần cứng</h3>
+<table>
+<thead>
+<tr>
+<th>Thiết bị</th>
+<th>Yêu cầu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Điện thoại khách</td>
+<td>Có camera quét QR và trình duyệt hiện đại, có mạng</td>
+</tr>
+<tr>
+<td>Màn hình bếp</td>
+<td>Máy tính bảng hoặc máy tính, 1 thiết bị, luôn kết nối mạng</td>
+</tr>
+<tr>
+<td>Quầy thu ngân</td>
+<td>Máy tính hoặc máy tính bảng, 1 thiết bị</td>
+</tr>
+<tr>
+<td>Máy quản lý</td>
+<td>Máy tính hoặc điện thoại của chủ quán</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>Máy chủ Windows (Windows Server), tối thiểu 2 vCPU, 4 GB RAM, 40 GB ổ đĩa</td>
+</tr>
+<tr>
+<td>Mạng</td>
+<td>Wi-Fi ổn định trong quán</td>
+</tr>
+<tr>
+<td>Máy in hoá đơn</td>
+<td>Không bắt buộc</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Kế hoạch phát triển</h2>
+<p>Nhóm dùng mô hình Waterfall. Mỗi giai đoạn có thành phẩm cụ thể, và chỉ chuyển sang giai đoạn sau khi nộp xong giai đoạn trước.</p>
+<table>
+<thead>
+<tr>
+<th>Giai đoạn</th>
+<th>Thời gian</th>
+<th>Thành phẩm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Phân tích yêu cầu</td>
+<td>2 tuần</td>
+<td>Tài liệu đặc tả yêu cầu: bảng yêu cầu chi tiết, use case, mô tả nghiệp vụ</td>
+</tr>
+<tr>
+<td>Thiết kế phần mềm</td>
+<td>2 tuần</td>
+<td>Tài liệu thiết kế: sơ đồ kiến trúc, thiết kế CSDL, thiết kế API, bản phác giao diện</td>
+</tr>
+<tr>
+<td>Cài đặt</td>
+<td>6 tuần</td>
+<td>Mã nguồn trên Git, bản chạy được của năm chức năng</td>
+</tr>
+<tr>
+<td>Kiểm thử</td>
+<td>2 tuần</td>
+<td>Kế hoạch và ca kiểm thử, báo cáo kết quả, danh sách lỗi và việc sửa</td>
+</tr>
+<tr>
+<td>Triển khai, bảo trì</td>
+<td>1 tuần</td>
+<td>Bản triển khai trên server, hướng dẫn cài đặt và sử dụng</td>
+</tr>
+</tbody>
+</table>
+<p>Trong giai đoạn cài đặt, nhóm làm bốn chức năng đầu trước (gọi món, bếp, thanh toán, quản lý). Chức năng AI làm sau, khi luồng gọi món và thanh toán đã chạy được. Cuối mỗi tuần, nhóm ghép phần đã làm thành một bản chạy chung để phát hiện lỗi sớm.</p>
+<h2>5. Kế hoạch nhân sự và chi phí</h2>
+<h3>5.1. Nhân sự</h3>
+<p>Nhóm có 4 thành viên, mỗi người dành khoảng 8 giờ mỗi tuần.</p>
+<table>
+<thead>
+<tr>
+<th>Thành viên</th>
+<th>Phụ trách</th>
+<th>Công việc chung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bùi Tấn Kiên (nhóm trưởng)</td>
+<td>Chức năng 3: thanh toán, hoá đơn, gồm bước chốt đơn và QR trên giao diện khách; màn hình mở bàn, cấp mã của thu ngân</td>
+<td>Điều phối, họp nhóm, theo dõi tiến độ, tổng hợp bài nộp</td>
+</tr>
+<tr>
+<td>Nguyễn Hoàng Kỳ Anh</td>
+<td>Chức năng 1: giao diện khách, gọi món, ghi chú; giao diện gợi ý và hỏi đáp món của chức năng 5; chuyển ngôn ngữ giao diện</td>
+<td>Viết tài liệu và kiểm thử phần mình làm</td>
+</tr>
+<tr>
+<td>Nguyễn Dương Hoàng Phi</td>
+<td>Chức năng 2: bếp, thời gian thực, hiển thị ghi chú; phần server gọi AI của chức năng 5</td>
+<td>Viết tài liệu và kiểm thử phần mình làm</td>
+</tr>
+<tr>
+<td>Nguyễn Minh Hoàng</td>
+<td>Chức năng 4: quản lý, phân quyền; thiết kế CSDL, dữ liệu món theo nhiều ngôn ngữ</td>
+<td>Viết tài liệu và kiểm thử phần mình làm</td>
+</tr>
+</tbody>
+</table>
+<p>Ở giai đoạn phân tích và thiết kế, cả nhóm cùng làm, mỗi người viết phần của chức năng mình phụ trách. Khi kiểm thử, mọi người kiểm thử chéo phần của nhau.</p>
+<h3>5.2. Chi phí dự kiến</h3>
+<table>
+<thead>
+<tr>
+<th>Khoản</th>
+<th>Đơn giá ước tính</th>
+<th>Thành tiền</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thuê máy chủ Windows (VPS)</td>
+<td>400.000 đ/tháng × 3 tháng</td>
+<td>1.200.000 đ</td>
+</tr>
+<tr>
+<td>Dịch vụ AI (API)</td>
+<td>150.000 đ/tháng × 3 tháng</td>
+<td>450.000 đ</td>
+</tr>
+<tr>
+<td>Tên miền</td>
+<td>250.000 đ/năm</td>
+<td>250.000 đ</td>
+</tr>
+<tr>
+<td>In mã QR dán bàn</td>
+<td>5.000 đ × 10 bàn</td>
+<td>50.000 đ</td>
+</tr>
+<tr>
+<td>Công sức nhóm</td>
+<td>4 người × 8 giờ × 13 tuần</td>
+<td>Không tính tiền</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td></td>
+<td><strong>1.950.000 đ</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Các khoản tiền chỉ là ước tính, nhóm sẽ cập nhật theo giá thực tế khi triển khai.</p>
+</main></body></html>
