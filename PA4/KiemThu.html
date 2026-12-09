@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T?i li?u ki?m th? ph?n m?m ? H? th?ng qu?n l? b?n v? g?i m?n QR</title>
+<style>
+:root { color-scheme:light; --ink:#202124; --line:#dadce0; }
+body { max-width:1080px; margin:2rem auto; padding:0 1.25rem 4rem; color:var(--ink); font:16px/1.65 Arial,"Segoe UI",sans-serif; }
+h1,h2,h3 { line-height:1.25; margin-top:1.7em; } h1 { border-bottom:2px solid var(--line); padding-bottom:.45em; } h2 { border-bottom:1px solid var(--line); padding-bottom:.35em; }
+p,li { max-width:90ch; } table { border-collapse:collapse; width:100%; margin:1rem 0 1.5rem; display:block; overflow-x:auto; }
+th,td { border:1px solid var(--line); padding:.55rem .7rem; text-align:left; vertical-align:top; } th { background:#f1f3f4; }
+strong { color:#174ea6; } code { background:#f1f3f4; padding:.1em .3em; border-radius:3px; }
+@media print { body { max-width:none; margin:0; font-size:10pt; } h2,h3 { break-after:avoid; } tr { break-inside:avoid; } }
+</style></head><body><h1>TÀI LIỆU KIỂM THỬ PHẦN MỀM</h1>
+<p><strong>Dự án:</strong> Hệ thống quản lý bàn, gọi món bằng QR và tư vấn món ăn bằng AI<br />
+<strong>Môn:</strong> Nhập môn Công nghệ phần mềm<br />
+<strong>Phiên bản:</strong> 1.0<br />
+<strong>Cơ sở:</strong> PA1 – Project Proposal; PA2 – Analysis Report; PA3 – Tài liệu thiết kế</p>
+<h2>1. Bảng đánh giá thành viên</h2>
+<table>
+<thead>
+<tr>
+  <th>MSSV</th>
+  <th>Họ tên</th>
+  <th style="text-align:right">% đóng góp (tối đa 100%)</th>
+  <th>Chữ ký</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>24120349</td>
+  <td>Bùi Tấn Kiên</td>
+  <td style="text-align:right">100%</td>
+  <td>Kiên</td>
+</tr>
+<tr>
+  <td>24120258</td>
+  <td>Nguyễn Hoàng Kỳ Anh</td>
+  <td style="text-align:right">100%</td>
+  <td>Anh</td>
+</tr>
+<tr>
+  <td>24120407</td>
+  <td>Nguyễn Dương Hoàng Phi</td>
+  <td style="text-align:right">100%</td>
+  <td>Phi</td>
+</tr>
+<tr>
+  <td>24120314</td>
+  <td>Nguyễn Minh Hoàng</td>
+  <td style="text-align:right">100%</td>
+  <td>Hoàng</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Kế hoạch kiểm thử</h2>
+<h3>2.1 Mục tiêu và phạm vi</h3>
+<p>Xác nhận các luồng nghiệp vụ chính, quy tắc phân quyền, tính đúng đắn của dữ liệu và khả năng phục hồi khi dịch vụ AI hoặc kết nối thời gian thực gặp lỗi. Kiểm thử dựa trên yêu cầu A1–A8, B1–B8, C1–C5, D1–D9, E1–E8, F1–F9 và N1–N8 trong PA2; API, trạng thái dữ liệu và giao diện tham chiếu PA3.</p>
+<p>Trong phạm vi: thực đơn và đa ngôn ngữ; mở bàn, mã truy cập và phiên; gọi món; bếp; huỷ món; AI; chốt đơn, thanh toán và đóng bàn; quản lý thực đơn/bàn/tài khoản; xác thực và phân quyền; cập nhật thời gian thực. Không kiểm thử tích hợp đối soát ngân hàng, quản lý kho, đặt bàn, giao hàng hoặc ứng dụng di động riêng vì các chức năng này ngoài phạm vi PA1–PA2.</p>
+<h3>2.2 Chiến lược và loại kiểm thử</h3>
+<ul>
+<li><strong>Kiểm thử chức năng:</strong> chạy các kịch bản hộp đen theo use case và yêu cầu nghiệp vụ.</li>
+<li><strong>Kiểm thử biên và âm:</strong> dữ liệu thiếu/sai, giới hạn ký tự/số lượng, trạng thái không hợp lệ, thao tác lặp và quyền không phù hợp.</li>
+<li><strong>Kiểm thử tích hợp:</strong> kiểm tra luồng giao diện–API–PostgreSQL; sự kiện Socket.IO; QR VietQR; AI và phương án dự phòng.</li>
+<li><strong>Kiểm thử hồi quy:</strong> chạy lại các ca liên quan sau khi sửa lỗi, đặc biệt các luồng gọi món, tính tiền, phân quyền và đóng phiên.</li>
+<li><strong>Kiểm thử phi chức năng có mục tiêu:</strong> đo phản hồi trong điều kiện N1 (tối đa 10 bàn đồng thời, mục tiêu dưới 3 giây) và kiểm tra fallback AI sau 10 giây theo N2/F8.</li>
+</ul>
+<h3>2.3 Môi trường và dữ liệu kiểm thử</h3>
+<table>
+<thead>
+<tr>
+  <th>Thành phần</th>
+  <th>Cấu hình kiểm thử</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Trình duyệt khách</td>
+  <td>Chrome và Safari phiên bản hiện hành trên điện thoại; kiểm tra giao diện responsive</td>
+</tr>
+<tr>
+  <td>Trình duyệt nhân viên</td>
+  <td>Chrome trên máy tính hoặc máy tính bảng</td>
+</tr>
+<tr>
+  <td>Backend/CSDL</td>
+  <td>Node.js (Express), PostgreSQL; dữ liệu thử nghiệm được khởi tạo độc lập, có thể làm sạch sau lượt chạy</td>
+</tr>
+<tr>
+  <td>Thời gian thực</td>
+  <td>Socket.IO; kiểm tra hai trình duyệt/thiết bị cùng phiên</td>
+</tr>
+<tr>
+  <td>Dịch vụ ngoài</td>
+  <td>Môi trường sandbox hoặc mock cho LLM và VietQR; không dùng giao dịch ngân hàng thật</td>
+</tr>
+<tr>
+  <td>Tài khoản</td>
+  <td><code>bep01</code> (Bếp), <code>thungan01</code> (Thu ngân), <code>quanly01</code> (Quản lý); mật khẩu thử nghiệm theo cấu hình môi trường</td>
+</tr>
+<tr>
+  <td>Dữ liệu mẫu</td>
+  <td>Bàn 05 Trống; món Bún bò Huế 45.000đ (Còn, Hiện); Gỏi cuốn 30.000đ (Còn, Hiện); Cơm sườn 50.000đ (Hết); món Ẩn không xuất hiện trên menu</td>
+</tr>
+</tbody>
+</table>
+<p>Không ghi mật khẩu thật, API key hoặc dữ liệu khách hàng thật vào báo cáo. Mỗi lượt chạy cần ghi mã build, ngày giờ, trình duyệt, người thực hiện và dữ liệu khởi tạo.</p>
+<h3>2.4 Điều kiện bắt đầu, kết thúc và xử lý lỗi</h3>
+<p><strong>Bắt đầu khi:</strong> bản build triển khai được trên môi trường kiểm thử; schema và dữ liệu mẫu đã nạp; tài khoản theo vai trò hoạt động; cấu hình VietQR/LLM được mock hoặc sandbox; log backend và trình duyệt có thể xem.</p>
+<p><strong>Kết thúc khi:</strong> tất cả ca kiểm thử ưu tiên cao đã chạy; mỗi lỗi có mã, mức độ, bước tái hiện và bằng chứng; lỗi nghiêm trọng/cao đã được xử lý hoặc được ghi nhận rõ là còn tồn tại; các ca bị ảnh hưởng đã chạy hồi quy.</p>
+<p>Lỗi được ghi nhận với: ID, build/môi trường, mức độ (Critical/High/Medium/Low), điều kiện, bước tái hiện, kết quả mong đợi, kết quả thực tế, ảnh/log và trạng thái. Ca kiểm thử chỉ được đánh dấu <strong>Passed</strong> hoặc <strong>Failed</strong> sau khi thực hiện; trước đó dùng <strong>Chưa chạy</strong>. Ca bị chặn bởi môi trường ghi <strong>Blocked</strong> kèm lý do.</p>
+<h2>3. Danh sách test case</h2>
+<table>
+<thead>
+<tr>
+  <th>ID</th>
+  <th>Tên test case</th>
+  <th>Đối tượng / use case</th>
+  <th>Ý nghĩa</th>
+  <th>Ưu tiên</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>TC-01</td>
+  <td>Xem menu, ẩn món và đổi ngôn ngữ</td>
+  <td>Menu; U001, B1, B2, B8</td>
+  <td>Nội dung đúng, món Ẩn không lộ, món Hết không chọn được, fallback tiếng Việt hoạt động</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-02</td>
+  <td>Mở bàn và vào bàn bằng mã hợp lệ</td>
+  <td>Phiên bàn; U002, U003, A3, A7</td>
+  <td>Sinh mã 6 chữ số và cấp quyền gọi món cho đúng phiên</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-03</td>
+  <td>Sai mã 5 lần và khoá thử trong 5 phút</td>
+  <td>Bảo vệ mã; U003, A6</td>
+  <td>Chặn dò mã; thời gian khoá đúng</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-04</td>
+  <td>Gửi đơn hợp lệ, ghi chú và chống gửi trùng</td>
+  <td>Giỏ hàng/API đơn; U004, B3–B6</td>
+  <td>Lưu snapshot giá, ghi chú; idempotency không tạo đơn trùng</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-05</td>
+  <td>Từ chối đơn khi giá đổi hoặc món không bán</td>
+  <td>API đơn; U004, B4</td>
+  <td>Không tạo đơn khi giá đã đổi, món Hết/Ẩn hoặc phiên không hợp lệ</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-06</td>
+  <td>Nhận đơn và cập nhật trạng thái bếp theo thời gian thực</td>
+  <td>Bếp/khách; U005, U008, B7, C1–C3</td>
+  <td>Đúng thứ tự, ghi chú, trạng thái và cập nhật tức thời</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-07</td>
+  <td>Huỷ món Chờ và từ chối huỷ món đang làm</td>
+  <td>Bếp/thu ngân; U009, C5</td>
+  <td>Chỉ huỷ món Chờ; ghi lý do, người huỷ; không tính tiền món huỷ</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-08</td>
+  <td>AI lọc gợi ý và dùng phương án dự phòng</td>
+  <td>AI; U006, F1–F4, F8</td>
+  <td>Chỉ trả món hợp lệ; fallback vẫn cho gọi món khi AI lỗi/quá thời gian</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-09</td>
+  <td>Chốt đơn, tính tổng và tạo QR chuyển khoản</td>
+  <td>Thanh toán; U010, D1–D5, D9</td>
+  <td>Tổng theo giá lúc đặt, loại món huỷ, QR đúng thông tin và không nhận đơn mới</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-10</td>
+  <td>Thu ngân xác nhận thanh toán và đóng phiên</td>
+  <td>Thu ngân; U011, D6–D7, A8</td>
+  <td>Đóng bàn nguyên tử, thu hồi mã/token, lưu người xác nhận</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-11</td>
+  <td>Mở lại phiên trước khi xác nhận thanh toán</td>
+  <td>Thu ngân; U011, D8</td>
+  <td>Hoá đơn cũ bị huỷ, phiên hoạt động lại; cảnh báo khi khách báo chuyển khoản</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-12</td>
+  <td>Phân quyền API theo vai trò</td>
+  <td>Nhân viên; U014, E7</td>
+  <td>Backend từ chối truy cập trái vai trò, kể cả gọi API trực tiếp</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-13</td>
+  <td>Quản lý món và bảo toàn lịch sử đơn</td>
+  <td>Quản lý; U012, E1–E2</td>
+  <td>Sửa/ẩn món đã bán thay vì xoá; kiểm tra song ngữ và dữ liệu</td>
+  <td>Trung bình</td>
+</tr>
+<tr>
+  <td>TC-14</td>
+  <td>Quản lý bàn, QR và tài khoản nhận tiền</td>
+  <td>Quản lý; U013, E3–E4</td>
+  <td>Không xoá bàn đang hoạt động; snapshot tài khoản không đổi hoá đơn cũ</td>
+  <td>Trung bình</td>
+</tr>
+<tr>
+  <td>TC-15</td>
+  <td>Quản lý nhân viên và khoá đăng nhập sai</td>
+  <td>Nhân viên; U014–U015, E5–E6</td>
+  <td>Khoá/mở khoá, đặt lại mật khẩu, giới hạn đăng nhập sai</td>
+  <td>Trung bình</td>
+</tr>
+<tr>
+  <td>TC-16</td>
+  <td>Giới hạn đầu vào và chống thao tác vượt ngưỡng</td>
+  <td>API; B3–B4, F5, F9</td>
+  <td>Kiểm tra ghi chú 200 ký tự, 20 món/đơn, 5 đơn/phút, AI 20 lượt/ngày</td>
+  <td>Trung bình</td>
+</tr>
+<tr>
+  <td>TC-17</td>
+  <td>Kiểm tra bảo mật cookie, phiên và đầu vào</td>
+  <td>API/bảo mật; N3, A7, E6–E7</td>
+  <td>CSRF/Origin, token hết hiệu lực, kiểm tra dữ liệu và quyền ở backend</td>
+  <td>Cao</td>
+</tr>
+<tr>
+  <td>TC-18</td>
+  <td>Khôi phục trạng thái sau mất WebSocket</td>
+  <td>Realtime; U005, U008, N5</td>
+  <td>Tải lại dữ liệu chuẩn từ API/CSDL sau khi kết nối lại</td>
+  <td>Trung bình</td>
+</tr>
+<tr>
+  <td>TC-19</td>
+  <td>Đo phản hồi với tối đa 10 bàn đồng thời</td>
+  <td>Hiệu năng; N1</td>
+  <td>Đo menu, mở bàn, gửi đơn, QR và sự kiện realtime theo ngưỡng 3 giây</td>
+  <td>Trung bình</td>
+</tr>
+<tr>
+  <td>TC-20</td>
+  <td>AI chỉ trả lời trong phạm vi món và xử lý dị ứng</td>
+  <td>Hỏi đáp; U007, F5–F7</td>
+  <td>Từ chối ngoài menu, trả lời cố định về dị ứng, đúng ngôn ngữ</td>
+  <td>Cao</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Đặc tả các test case quan trọng</h2>
+<p>Các ca dưới đây mô tả kết quả mong đợi; cột <strong>Actual Output</strong> và <strong>Result</strong> được để chờ chạy trên bản build thực tế, không giả định kết quả.</p>
+<h3>TC-01 — Xem menu, ẩn món và đổi ngôn ngữ</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U001; yêu cầu A1, B1, B2, B8</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Khách quét QR bàn 05. Có Bún bò Huế (Còn/Hiện), Cơm sườn (Hết/Hiện), món A (Ẩn), và một món chỉ có nội dung tiếng Việt.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td><code>lang=vi</code>, sau đó <code>lang=en</code>; mã bàn hợp lệ.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Menu nhóm theo danh mục; món Ẩn không xuất hiện; món Hết hiển thị trạng thái Hết và không thêm được vào giỏ; khi chọn EN, nội dung tiếng Anh hiện nếu có, món thiếu bản dịch dùng tiếng Việt; lựa chọn ngôn ngữ được ghi nhớ trên thiết bị.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Mở QR bàn 05 trên trình duyệt khách. 2. Kiểm tra danh sách, trạng thái và nút thêm món. 3. Đổi sang EN, tải lại trang. 4. Đối chiếu món thiếu bản dịch.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi nhận khi kiểm thử.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-02 — Mở bàn và vào bàn bằng mã hợp lệ</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U002, U003; yêu cầu A3, A5, A7</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Thu ngân đã đăng nhập; bàn 05 đang Trống. Khách mở trang QR của bàn.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Thu ngân mở bàn 05; mã hệ thống sinh 6 chữ số; khách nhập đúng mã.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Bàn chuyển sang Đang phục vụ; có đúng một phiên mở và mã 6 chữ số; khách vào thành công, thiết bị nhận token hợp lệ và có thể gửi đơn. Mở bàn lần nữa khi bàn đang bận bị từ chối.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Mở bàn 05 từ giao diện thu ngân. 2. Ghi nhận mã được cấp. 3. Nhập mã trên thiết bị khách và xác nhận. 4. Thử mở bàn 05 lần nữa.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi nhận khi kiểm thử.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-03 — Khoá nhập mã sau 5 lần sai</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U003; yêu cầu A6</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Bàn 05 có phiên mở và mã hợp lệ; thiết bị khách chưa bị khoá trước đó.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Nhập sai mã 5 lần liên tiếp; lần tiếp theo nhập mã đúng trong thời gian khoá; thử lại sau khi đủ 5 phút.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Năm lần đầu bị từ chối và thông báo số lần còn lại phù hợp; sau lần sai thứ năm, thiết bị bị khoá 5 phút và không thể vào phiên kể cả nhập mã đúng; sau hết hạn, nhập mã đúng thành công. Việc khoá tính theo thiết bị như yêu cầu A6.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Gửi năm lần yêu cầu vào bàn với mã sai. 2. Ghi mã HTTP, nội dung phản hồi và thời điểm khoá. 3. Gửi lại mã đúng khi đang khoá. 4. Dùng đồng hồ kiểm thử/mock time hoặc chờ hết hạn rồi thử lại.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi nhận khi kiểm thử.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-04 — Gửi đơn hợp lệ, lưu ghi chú/giá và chống gửi trùng</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U004; yêu cầu B3–B6, N4</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Bàn 05 Đang phục vụ; thiết bị đã vào phiên; Bún bò Huế giá 45.000đ đang Còn và Hiện.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td><code>ma_yeu_cau=REQ-001</code>; Bún bò Huế số lượng 2, ghi chú “ít cay, không hành”, giá khách thấy 45.000đ. Gửi lại nguyên payload với cùng mã yêu cầu.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Lần đầu tạo một đơn; lưu số lượng, ghi chú và giá snapshot 45.000đ/món; phản hồi chứa đơn đã tạo. Lần gửi lại trả về đơn cũ, không sinh đơn hoặc dòng món trùng. Ghi chú 201 ký tự bị từ chối với lỗi dữ liệu hợp lệ (400 theo quy ước API).</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Gửi đơn hợp lệ. 2. Kiểm tra phản hồi và dữ liệu CSDL. 3. Gửi lại payload cùng <code>ma_yeu_cau</code>. 4. Đối chiếu số đơn và tổng dòng món. 5. Thử ghi chú dài 201 ký tự.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi nhận khi kiểm thử.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-05 — Từ chối đơn khi giá đổi hoặc món không còn bán</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U004; yêu cầu B2, B4</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Thiết bị đã vào phiên Đang phục vụ. Khách thêm món vào giỏ ở giá cũ; trước khi gửi, quản lý đổi giá hoặc bếp báo món Hết.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Một request gửi đơn với <code>gia_khach_thay</code> cũ; tiếp theo thử món Hết, món Ẩn và phiên đã Đã chốt.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Nếu giá đổi: trả 409 kèm giá mới, không tạo đơn; khách phải xác nhận giá mới và gửi lại. Món Hết/Ẩn hoặc phiên không còn Đang phục vụ không tạo đơn, trả lỗi nghiệp vụ/quyền tương ứng theo quy ước PA3. Không có dữ liệu dở dang trong CSDL.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Thêm món và ghi lại giá hiển thị. 2. Đổi giá trên tài khoản quản lý. 3. Gửi đơn với giá cũ, kiểm tra không phát sinh đơn. 4. Thử lần lượt món Hết, món Ẩn và phiên Đã chốt.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi nhận khi kiểm thử.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-06 — Đơn và trạng thái món cập nhật realtime ở bếp/khách</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U005, U008; yêu cầu C1–C3, B7, N1</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Có một trình duyệt khách đã vào bàn 05 và một trình duyệt bếp đã đăng nhập.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Khách gửi đơn Bún bò Huế x1, ghi chú “ÍT CAY, KHÔNG HÀNH”. Bếp chuyển Chờ → Đang làm → Xong rồi hoàn tác Xong → Đang làm trong 10 phút.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Đơn hiện trên màn hình bếp không tải lại, theo thứ tự gửi, có đúng bàn/số lượng/ghi chú và nhãn Mới; thay đổi trạng thái hiển thị cho khách trong tối đa 3 giây; chỉ cho phép chuyển trạng thái hợp lệ; món Xong có thể hoàn tác trong 10 phút và xuất hiện mục Vừa xong theo thiết kế.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Mở hai phiên trình duyệt. 2. Gửi đơn từ khách và bấm giờ đến khi bếp thấy đơn. 3. Kiểm tra thứ tự và ghi chú. 4. Đổi từng trạng thái, quan sát màn hình khách. 5. Hoàn tác trong 10 phút.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi thời gian và trạng thái quan sát được.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-07 — Huỷ món Chờ, từ chối huỷ món Đang làm</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U009; yêu cầu C5, D3</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Bàn có một món Chờ và một món Đang làm; tài khoản bếp hoặc thu ngân đăng nhập.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Huỷ món Chờ với lý do “Hết nguyên liệu”; tiếp đó thử huỷ món Đang làm.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Món Chờ chuyển Huỷ; lưu người huỷ, lý do, thời điểm; khách thấy cập nhật; món huỷ không tính vào tạm tính/hoá đơn. Món Đang làm không bị huỷ, trả xung đột trạng thái (409).</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Huỷ món Chờ với lý do hợp lệ. 2. Kiểm tra trạng thái, audit fields, sự kiện và tạm tính. 3. Thử huỷ món Đang làm. 4. Đối chiếu phản hồi và dữ liệu không đổi.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi nhận khi kiểm thử.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-08 — Lọc gợi ý AI và fallback khi dịch vụ lỗi</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U006; yêu cầu F1–F4, F8, N2</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Menu có món Còn/Hiện và món Hết/Ẩn; một số món không phù hợp chế độ ăn hoặc vượt ngân sách. Dịch vụ AI có thể cấu hình trả dữ liệu bất hợp lệ, lỗi hoặc timeout.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Khẩu vị cay/chua; chế độ ăn chay; ngân sách 50.000đ. Mock AI trả cả mã món không tồn tại, món Hết, món không chay, giá cao hơn ngân sách và hơn 5 kết quả; lần lượt giả lập HTTP lỗi và timeout trên 10 giây.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Backend chỉ giữ tối đa 5 món tồn tại, đang bán, phù hợp chế độ ăn và ngân sách; không tin cậy trực tiếp mã do AI trả. Khi AI lỗi/timeout, trả gợi ý dự phòng theo thẻ vị/chế độ ăn/ngân sách kèm cờ fallback; khách vẫn gọi món và thanh toán bình thường. Có lưu ý AI không thay thế thông tin dị ứng.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Gửi yêu cầu gợi ý với dữ liệu trên. 2. Kiểm tra danh sách kết quả với menu và quy tắc lọc. 3. Lặp lại với mock lỗi và timeout. 4. Thêm một gợi ý hợp lệ vào giỏ rồi hoàn tất luồng gọi món.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi provider/mock, thời gian phản hồi và danh sách nhận được.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-09 — Chốt đơn, tính tiền và QR chuyển khoản</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U010; yêu cầu D1–D5, D9</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Phiên có Bún bò Huế x2 ở giá snapshot 45.000đ, Gỏi cuốn x1 ở giá 30.000đ và một món đã Huỷ; sau khi đặt, giá menu Bún bò được đổi. Tài khoản nhận tiền sandbox đã cấu hình.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Tổng phải thu 120.000đ; khách xác nhận cảnh báo chốt đơn, chọn Chuyển khoản. Sau đó thử gửi đơn mới và bấm “Tôi đã chuyển khoản”.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Tổng bằng 2×45.000 + 30.000 = 120.000đ, không gồm món Huỷ và không đổi theo giá menu mới. Tạo một hoá đơn Chờ thanh toán, phiên Đã chốt, bàn Chờ thanh toán; QR chứa tài khoản snapshot, số tiền 120.000đ và mã hoá đơn. Gửi đơn mới bị từ chối; báo đã chuyển khoản chỉ gắn cờ, không tự thanh toán/đóng bàn.</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Chuẩn bị các món và trạng thái nêu trên. 2. Chốt đơn, kiểm tra cảnh báo và xác nhận. 3. Đối chiếu hoá đơn/QR với dữ liệu snapshot. 4. Thử gửi đơn mới. 5. Báo đã chuyển khoản và xác nhận bàn vẫn chờ thu ngân.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi số hoá đơn, tổng và dữ liệu QR đã che thông tin nhạy cảm.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h3>TC-10 — Xác nhận thanh toán, đóng phiên và thu hồi quyền</h3>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Related Use case</td>
+  <td>U011; yêu cầu D6–D7, A8, N4</td>
+</tr>
+<tr>
+  <td>Context</td>
+  <td>Hoá đơn bàn 05 đang Chờ thanh toán; thu ngân đã đăng nhập; khách còn cookie/token phiên.</td>
+</tr>
+<tr>
+  <td>Input Data</td>
+  <td>Thu ngân xác nhận đã nhận đủ tiền; đồng thời (trong kiểm thử đồng thời) gửi hai yêu cầu xác nhận hoá đơn hoặc gửi yêu cầu gọi món sát thời điểm đóng phiên.</td>
+</tr>
+<tr>
+  <td>Expected Output</td>
+  <td>Chỉ một xác nhận thành công; hoá đơn lưu Đã thanh toán, người xác nhận, hình thức và thời điểm; phiên Đã đóng, bàn Trống; mã truy cập và mọi token cũ bị thu hồi trong cùng giao dịch. Token cũ không thể gọi món hoặc tham gia realtime sau khi đóng. Không có trạng thái một phần (ví dụ bàn Trống nhưng hoá đơn chưa thanh toán).</td>
+</tr>
+<tr>
+  <td>Test steps</td>
+  <td>1. Lưu token khách trước khi xác nhận. 2. Gửi xác nhận từ một hoặc hai client thu ngân. 3. Kiểm tra trạng thái hoá đơn, phiên, bàn và audit. 4. Dùng token cũ gọi đơn và thử kết nối lại Socket.IO. 5. Đối chiếu tính nhất quán dữ liệu.</td>
+</tr>
+<tr>
+  <td>Actual Output</td>
+  <td>Chưa chạy — ghi mã phản hồi của từng client và trạng thái cuối.</td>
+</tr>
+<tr>
+  <td>Result</td>
+  <td>Chưa chạy</td>
+</tr>
+</tbody>
+</table>
+<h2>5. Mẫu ghi nhận kết quả chạy</h2>
+<table>
+<thead>
+<tr>
+  <th>Trường</th>
+  <th>Giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Test case ID</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Build / commit</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Ngày giờ, người thực hiện</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Môi trường / trình duyệt</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Kết quả thực tế</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Kết luận</td>
+  <td>Passed / Failed / Blocked</td>
+</tr>
+<tr>
+  <td>Mã lỗi / liên kết bằng chứng</td>
+  <td></td>
+</tr>
+<tr>
+  <td>Ghi chú chạy lại</td>
+  <td></td>
+</tr>
+</tbody>
+</table>
+<h2>6. Truy vết phạm vi kiểm thử</h2>
+<table>
+<thead>
+<tr>
+  <th>Nhóm yêu cầu PA2</th>
+  <th>Test case bao phủ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A – Bàn và phiên</td>
+  <td>TC-02, TC-03, TC-10, TC-17</td>
+</tr>
+<tr>
+  <td>B – Gọi món</td>
+  <td>TC-01, TC-04, TC-05, TC-16, TC-18</td>
+</tr>
+<tr>
+  <td>C – Bếp và huỷ món</td>
+  <td>TC-06, TC-07</td>
+</tr>
+<tr>
+  <td>D – Chốt đơn và thanh toán</td>
+  <td>TC-07, TC-09, TC-10, TC-11</td>
+</tr>
+<tr>
+  <td>E – Quản lý, tài khoản, phân quyền</td>
+  <td>TC-12, TC-13, TC-14, TC-15, TC-17</td>
+</tr>
+<tr>
+  <td>F – AI</td>
+  <td>TC-08, TC-16, TC-20</td>
+</tr>
+<tr>
+  <td>N – Phi chức năng</td>
+  <td>TC-06, TC-08, TC-10, TC-17, TC-18, TC-19</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Tài liệu kiểm thử được lập theo đặc tả và thiết kế hiện có. Kết quả chạy phải được điền từ môi trường thực tế; tài liệu này không khẳng định các test case đã được thực thi.</em></p>
+</body></html>
