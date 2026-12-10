@@ -1,0 +1,26 @@
+# Cấu hình Caddy làm Reverse Proxy HTTPS + WebSocket trên Windows Server (N3, N9)
+# Thay quan-an.example.com bằng tên miền thật của quán.
+
+quan-an.example.com {
+    encode gzip zstd
+
+    # API và ảnh upload
+    handle /api/* {
+        reverse_proxy 127.0.0.1:4000
+    }
+    handle /uploads/* {
+        reverse_proxy 127.0.0.1:4000
+    }
+
+    # Socket.IO WebSocket (Caddy tự hỗ trợ upgrade WebSocket)
+    handle /socket.io/* {
+        reverse_proxy 127.0.0.1:4000
+    }
+
+    # Giao diện React đã build (SPA fallback về index.html)
+    handle {
+        root * C:\qr-ordering\client\dist
+        try_files {path} /index.html
+        file_server
+    }
+}

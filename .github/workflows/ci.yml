@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  server:
+    name: Server & DB (Lint, Typecheck, Test)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: qr_user
+          POSTGRES_PASSWORD: qr_password
+          POSTGRES_DB: qr_order_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            db/package-lock.json
+      - name: Install db & server dependencies
+        run: |
+          npm --prefix db ci || npm --prefix db install
+          npm --prefix server ci || npm --prefix server install
+      - name: Run DB migrations
+        env:
+          DATABASE_URL: postgres://qr_user:qr_password@localhost:5432/qr_order_test
+          TEST_DATABASE_URL: postgres://qr_user:qr_password@localhost:5432/qr_order_test
+        run: npm --prefix db run migrate:test
+      - name: Lint server
+        run: npm --prefix server run lint
+      - name: Typecheck server
+        run: npm --prefix server run typecheck
+      - name: Test server
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgres://qr_user:qr_password@localhost:5432/qr_order_test
+          TEST_DATABASE_URL: postgres://qr_user:qr_password@localhost:5432/qr_order_test
+          CLIENT_URL: http://localhost:5173
+          COOKIE_SECURE: "false"
+        run: npm --prefix server test
+
+  client:
+    name: Client (Lint, Typecheck, Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install client dependencies
+        run: npm --prefix client ci || npm --prefix client install
+      - name: Lint client
+        run: npm --prefix client run lint
+      - name: Typecheck client
+        run: npm --prefix client run typecheck
+      - name: Build client
+        run: npm --prefix client run build

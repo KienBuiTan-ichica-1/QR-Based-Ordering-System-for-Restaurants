@@ -1,64 +1,93 @@
 # QR-Based Ordering System for Restaurants
 
-Hệ thống gọi món bằng mã QR cho quán ăn — khách quét mã QR tại bàn, xem thực đơn và gọi món ngay trên điện thoại; đơn được chuyển tới bếp theo thời gian thực và thu ngân chốt hoá đơn theo bàn.
+Hệ thống quản lý bàn, gọi món bằng mã QR và tư vấn món ăn bằng AI cho quán ăn — khách quét mã QR tại bàn, xem thực đơn song ngữ (VI/EN), nhờ AI gợi ý hoặc giải đáp về món, nhập mã bàn để gọi món ngay trên điện thoại; đơn chuyển tới bếp theo thời gian thực và thu ngân chốt hoá đơn theo bàn.
 
 Môn: **Nhập môn Công nghệ phần mềm** — Quy trình phát triển: **Waterfall**.
 
 ## Tài liệu
 
-| Tài liệu | Định dạng |
+| Tài liệu | Đường dẫn |
 |---|---|
-| [Đề xuất dự án](./ProjectProposal.md) | Markdown |
-| [Đề xuất dự án](./ProjectProposal.html) | HTML |
+| Đề xuất dự án (PA1) | [PA1/ProjectProposal.md](./PA1/ProjectProposal.md) |
+| Phân tích yêu cầu (PA2) | [PA2/AnalysisReport.md](./PA2/AnalysisReport.md) |
+| Tài liệu thiết kế (PA3) | [PA3/ThietKe (2).md](./PA3/ThietKe%20(2).md) |
+| Tài liệu kiểm thử (PA4) | [PA4/KiemThu.md](./PA4/KiemThu.md) |
+| Phân công công việc | [PhanCongCongViec.md](./PhanCongCongViec.md) |
+| Hướng dẫn triển khai Windows Server | [docs/deployment-windows.md](./docs/deployment-windows.md) |
 
-## Tính năng chính
+## Công nghệ đã chốt (G0)
 
-1. **Gọi món qua QR theo bàn** — mỗi bàn có một mã QR riêng, nhiều khách cùng bàn gọi vào một phiên.
-2. **Xử lý đơn ở bếp theo thời gian thực** — trạng thái món: chờ, đang làm, xong, huỷ.
-3. **Thanh toán và hoá đơn theo bàn** — chốt hoá đơn, tạo mã QR chuyển khoản (VietQR) kèm số tiền và mã hoá đơn.
-4. **Quản lý thực đơn, bàn, QR; đăng nhập, phân quyền** — ba vai trò nhân viên: bếp, thu ngân, quản lý.
-5. **Thống kê doanh thu** — theo ngày, tuần, tháng và món bán chạy; chỉ tính hoá đơn đã thanh toán.
+- **Ngôn ngữ:** TypeScript cho cả Frontend (`/client`), Backend (`/server`) và DB (`/db`).
+- **Frontend:** React + Vite + TypeScript + Tailwind CSS + React Router, `react-i18next`, `socket.io-client`, `qrcode.react`.
+- **Backend:** Node.js + Express + TypeScript + Socket.IO; phân tầng `route → controller → service → repository`.
+- **CSDL & Migration:** PostgreSQL 16 + **Knex** (`knex` + `pg`) theo đúng 15 bảng, 9 kiểu `ENUM` và các partial unique index ở PA3 mục 4.2.
+- **Validate & Bảo mật:** Zod, `helmet`, `bcryptjs`, cookie `HttpOnly` (`ma_session`, `device_token`), chống CSRF (`X-CSRF-Token`), `express-rate-limit`.
+- **Upload & Log:** `multer` (lưu ảnh món ở `/server/uploads/mon/`), `pino` (ghi log lỗi, không ghi nội dung câu hỏi AI).
+- **Kiểm thử & CI:** Vitest + Supertest, Playwright, ESLint + Prettier, GitHub Actions.
+- **Triển khai:** Windows Server + NSSM (Windows Service) + Caddy (HTTPS + WebSocket) + `pg_dump`.
 
-## Kiến trúc & Công nghệ
+## Cấu trúc kho mã
 
-- **Kiến trúc:** client-server, ba lớp.
-- **Frontend:** HTML/CSS/JavaScript với React (ưu tiên giao diện điện thoại).
-- **Backend:** Node.js (Express); cập nhật thời gian thực bằng WebSocket (Socket.IO).
-- **Cơ sở dữ liệu:** PostgreSQL.
-- **Thanh toán:** tạo mã VietQR tại quầy, thu ngân xác nhận đã nhận tiền bằng tay (không tích hợp cổng thanh toán).
-
+```text
+/client                 Giao diện React (khách M01–M07, bếp/thu ngân M08–M10, quản lý M11–M14)
+/server                 API Express + Socket.IO
+  /src/middlewares      auth, role, csrf, error (Người C bàn giao cho cả nhóm)
+  /src/modules          auth, quan-ly (C) | ban-phien, don, bep, hoa-don (A) | menu, thiet-bi, ai (B)
+  /uploads/mon          Thư mục lưu ảnh món
+/db                     Knex migrations (15 bảng) & seeds dữ liệu mẫu
+/docker                 Khởi tạo PostgreSQL 16 cục bộ (dev + test)
+/docs                   Hướng dẫn triển khai Windows Server & script sao lưu
+/PA1 .. /PA4            Tài liệu đề xuất, phân tích, thiết kế, kiểm thử
 ```
-Điện thoại khách        Màn hình bếp / quầy thu ngân / máy quản lý
-(trình duyệt)                     (trình duyệt)
-        \                              /
-         \----- HTTP + WebSocket ------/
-                      |
-              Server (Node.js, Express)
-                      |
-               PostgreSQL
+
+## Hướng dẫn chạy cục bộ
+
+### 1. Chuẩn bị biến môi trường
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-## Phạm vi
+### 2. Khởi chạy PostgreSQL bằng Docker
 
-- Phạm vi một quán, một chi nhánh.
-- **Ngoài phạm vi:** quản lý kho, nhân sự và lương, đặt bàn trước, giao hàng, khuyến mãi, tự động đối soát thanh toán, ứng dụng mobile riêng.
+```powershell
+npm run db:up
+```
 
-## Phát triển
+### 3. Cài đặt thư viện
 
-Dự án theo mô hình **Waterfall**, mỗi giai đoạn kết thúc bằng thành phẩm cụ thể:
+```powershell
+npm --prefix db install
+npm --prefix server install
+npm --prefix client install
+```
 
-| Giai đoạn | Thời gian |
-|---|---|
-| Phân tích yêu cầu | 2 tuần |
-| Thiết kế phần mềm | 2 tuần |
-| Cài đặt | 5 tuần |
-| Kiểm thử | 2 tuần |
-| Triển khai, bảo trì | 1 tuần |
+### 4. Chạy migration & dữ liệu mẫu
 
-## Nhóm thực hiện
+```powershell
+npm run db:migrate
+npm run db:seed
+```
 
-Nhóm 4 thành viên, mỗi người khoảng 8 giờ mỗi tuần. Chi tiết phân công và chi phí dự kiến xem tại [Đề xuất dự án](./ProjectProposal.md).
+Tài khoản mẫu sau khi seed (mật khẩu mặc định lấy từ `SEED_DEFAULT_PASSWORD` trong `.env`, mặc định `Password@123`):
+- Quản lý: `quanly01`
+- Thu ngân: `thungan01`
+- Bếp: `bep01`
 
-## Giấy phép
+### 5. Chạy server & client ở chế độ phát triển
 
-Dự án phục vụ mục đích học tập trong môn Nhập môn Công nghệ phần mềm.
+```powershell
+# Terminal 1 — Backend (http://localhost:4000)
+npm run dev:server
+
+# Terminal 2 — Frontend (http://localhost:5173)
+npm run dev:client
+```
+
+### 6. Kiểm tra chất lượng mã & kiểm thử
+
+```powershell
+npm run lint
+npm run typecheck
+npm run test:server
+```
