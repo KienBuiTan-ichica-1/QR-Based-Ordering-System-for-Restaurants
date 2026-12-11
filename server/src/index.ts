@@ -1,33 +1,14 @@
 import http from 'http';
-import { Server as SocketIOServer } from 'socket.io';
 import { createApp } from './app';
 import { env } from './config/env';
 import { closeDb } from './db/knex';
-import { verifyStaffCookie } from './middlewares/auth';
+import { initSocketServer } from './socket';
 import { logger } from './utils/logger';
 
 const app = createApp();
 const httpServer = http.createServer(app);
 
-// Khung Socket.IO sẵn cho Người A (A-06), đã nối helper xác thực phòng bếp / thu ngân từ C-02
-export const io = new SocketIOServer(httpServer, {
-  cors: {
-    origin: env.CLIENT_URL,
-    credentials: true,
-  },
-});
-
-io.on('connection', async (socket) => {
-  const staff = await verifyStaffCookie(socket.handshake.headers.cookie);
-  if (staff) {
-    if (staff.vai_tro === 'bếp') {
-      await socket.join('bep');
-    } else if (staff.vai_tro === 'thu ngân') {
-      await socket.join('thu_ngan');
-    }
-  }
-  // TODO (Người A - A-06): Xác thực PHIEN_TOKEN cho khách để vào phòng `phien:{ma_phien}`
-});
+export const io = initSocketServer(httpServer);
 
 httpServer.listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, 'Server started');
@@ -35,6 +16,7 @@ httpServer.listen(env.PORT, () => {
 
 async function shutdown(signal: string) {
   logger.info({ signal }, 'Shutting down server');
+  io.close();
   httpServer.close(async () => {
     await closeDb();
     process.exit(0);
