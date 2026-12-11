@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { getHomeRouteForRole, useAuth, type StaffRole } from './contexts/auth-context';
 import { CashierPlaceholderPage } from './pages/bep-thu-ngan/CashierPlaceholderPage';
-import { KitchenPlaceholderPage } from './pages/bep-thu-ngan/KitchenPlaceholderPage';
+import { KitchenPage } from './pages/bep-thu-ngan/KitchenPage';
 import { CustomerPlaceholderPage } from './pages/khach/CustomerPlaceholderPage';
 import { LoginPage } from './pages/quan-ly/LoginPage';
 import { MenuManagementPage } from './pages/quan-ly/MenuManagementPage';
@@ -53,7 +53,7 @@ export function App() {
         path="/bep"
         element={
           <ProtectedStaffRoute allowedRole="bếp">
-            <KitchenPlaceholderPage />
+            <KitchenPage />
           </ProtectedStaffRoute>
         }
       />
