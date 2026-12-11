@@ -1,0 +1,19 @@
+{
+  "name": "qr-based-ordering-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hệ thống quản lý bàn, gọi món bằng QR và tư vấn món ăn bằng AI",
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm --prefix db run migrate",
+    "db:seed": "npm --prefix db run seed",
+    "db:reset": "npm --prefix db run reset",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
+    "test:server": "npm --prefix server test",
+    "build": "npm --prefix server run build && npm --prefix client run build"
+  }
+}

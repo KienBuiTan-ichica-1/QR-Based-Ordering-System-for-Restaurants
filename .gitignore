@@ -1,4 +1,26 @@
+# Dependencies
 node_modules/
+
+# Build outputs
 dist/
+build/
+coverage/
+
+# Environment variables
 .env
+.env.local
+.env.*.local
+
+# Uploaded files (keep directory placeholder)
+server/uploads/mon/*
+!server/uploads/mon/.gitkeep
+
+# Logs
 *.log
+logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

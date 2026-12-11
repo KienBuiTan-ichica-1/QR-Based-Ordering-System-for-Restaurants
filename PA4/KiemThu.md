@@ -201,6 +201,66 @@ Các ca dưới đây mô tả kết quả mong đợi; cột **Actual Output** 
 | Actual Output | Chưa chạy — ghi mã phản hồi của từng client và trạng thái cuối. |
 | Result | Chưa chạy |
 
+### TC-12 — Phân quyền API theo vai trò
+
+| Trường | Nội dung |
+|---|---|
+| Related Use case | U014; yêu cầu E7 |
+| Context | Ba tài khoản `quanly01` (quản lý), `thungan01` (thu ngân), `bep01` (bếp) đang ở trạng thái Mở trên PostgreSQL 16 (nhánh `develop`, commit `0b0ae86`). |
+| Input Data | Gọi trực tiếp `GET /api/quan-ly/mon` bằng phiên `bep01`, `thungan01` và chưa đăng nhập; gọi `GET /api/bep/mon` và `GET /api/ban` bằng phiên `quanly01`; gọi `GET /api/quan-ly/thong-ke` bằng phiên `thungan01`. |
+| Expected Output | Chưa đăng nhập trả `401`; gọi trái vai trò đều trả `403 FORBIDDEN` từ backend (quản lý không mặc nhiên có quyền bếp hay thu ngân). |
+| Test steps | 1. Gọi `GET /api/quan-ly/mon` không có cookie. 2. Đăng nhập `bep01`, `thungan01` rồi gọi `/api/quan-ly/mon` và `/api/quan-ly/thong-ke`. 3. Đăng nhập `quanly01` rồi gọi `/api/bep/mon` và `/api/ban`. |
+| Actual Output | `GET /api/quan-ly/mon` chưa đăng nhập trả `401`; `bep01` và `thungan01` gọi `/api/quan-ly/mon` trả `403`; `thungan01` gọi `/api/quan-ly/thong-ke` trả `403`; `quanly01` gọi `/api/bep/mon` và `/api/ban` đều trả `403`. (Chạy tự động qua `server/tests/part-c.test.ts`, 2026-12-10 14:42). |
+| Result | **Passed** |
+
+### TC-13 — Quản lý món, danh mục và bảo toàn lịch sử đơn
+
+| Trường | Nội dung |
+|---|---|
+| Related Use case | U012; yêu cầu E1, E2, E8 |
+| Context | `quanly01` đã đăng nhập; danh mục "Món chính" đang chứa món `Bún bò Huế` (mã 1) đã có bản ghi trong `MON_TRONG_DON`. |
+| Input Data | Xoá danh mục đang còn món; tạo rồi xoá danh mục rỗng; tạo món thiếu tên tiếng Anh rồi xoá hẳn; xoá món mã 1 đã từng nằm trong đơn, sau đó chuyển món mã 1 sang `Ẩn`. |
+| Expected Output | Xoá danh mục còn món trả `422`; xoá danh mục rỗng trả `200`; tạo món thiếu tên EN trả `201` kèm cảnh báo fallback VI và xoá hẳn được khi chưa vào đơn; xoá món đã vào đơn trả `409` gợi ý chuyển sang `Ẩn`; cập nhật `hien_thi = 'Ẩn'` trả `200`. |
+| Test steps | 1. `DELETE /api/quan-ly/danh-muc/:id` với danh mục còn món và danh mục rỗng. 2. `POST /api/quan-ly/mon` (thiếu `ten_anh`) và `DELETE` ngay. 3. Chèn bản ghi đơn cho món #1, gọi `DELETE /api/quan-ly/mon/1` rồi `PATCH /api/quan-ly/mon/1/hien-thi`. |
+| Actual Output | Xoá danh mục còn món trả `422 CATEGORY_HAS_DISHES`; xoá danh mục rỗng trả `200`; tạo món thiếu tên EN trả `201` có trường `canh_bao` và xoá hẳn trả `200`; xoá món #1 đã nằm trong đơn trả `409 DISH_IN_ORDER_HISTORY`; chuyển `hien_thi` sang `Ẩn` trả `200`. (Chạy tự động qua `server/tests/part-c.test.ts`, 2026-12-10 14:42). |
+| Result | **Passed** |
+
+### TC-14 — Quản lý bàn, QR và tài khoản nhận tiền
+
+| Trường | Nội dung |
+|---|---|
+| Related Use case | U013; yêu cầu A1, A2, E3, E4 |
+| Context | `quanly01` đã đăng nhập; kiểm thử các trạng thái bàn (`Trống`, `Đang phục vụ`, `da_co_hoa_don = true`) và form tài khoản nhận tiền. |
+| Input Data | Tạo "Bàn 02" (Khu A); tải QR PNG; tạo lại QR khi `Trống`; đổi bàn sang `Đang phục vụ` rồi thử tạo lại QR và xoá; đặt `da_co_hoa_don = true` (bàn `Trống`) rồi xoá; gửi số tài khoản sai định dạng `"ABC-123"` và đúng định dạng `"0123456789"`. |
+| Expected Output | Tải QR trả `200` (`image/png`); tạo lại QR khi `Trống` sinh `ma_qr` mới; bàn `Đang phục vụ` không cho tạo lại QR và không cho xoá (`409`); bàn đã có hoá đơn khi xoá chuyển `Ngừng sử dụng`; số tài khoản sai trả `400`, đúng lưu thành công với tên chủ viết hoa. |
+| Test steps | 1. `POST /api/quan-ly/ban`, `GET /qr`, `POST /qr`. 2. Cập nhật bàn sang `Đang phục vụ` rồi thử `POST /qr` và `DELETE`. 3. Cập nhật `Trống` + `da_co_hoa_don = true` rồi `DELETE`. 4. `PUT /api/quan-ly/tai-khoan-nhan-tien` với dữ liệu sai và đúng. |
+| Actual Output | `GET /qr` trả `200 image/png`; `POST /qr` khi `Trống` trả `200` với `ma_qr` mới khác mã cũ; khi `Đang phục vụ` cả `POST /qr` và `DELETE` đều trả `409`; khi `da_co_hoa_don = true`, `DELETE` trả `200` (`action: "deactivated"`, `trang_thai: "Ngừng sử dụng"`); số tài khoản `"ABC-123"` trả `400`, `"0123456789"` trả `200` (`ten_chu_tai_khoan: "QUAN AN NGON"`). (Chạy qua `server/tests/part-c.test.ts`, 2026-12-10 14:42). |
+| Result | **Passed** |
+
+### TC-15 — Quản lý nhân viên, khoá tức thì và khoá đăng nhập sai
+
+| Trường | Nội dung |
+|---|---|
+| Related Use case | U014, U015; yêu cầu E5, E6 |
+| Context | `quanly01` là tài khoản quản lý duy nhất ban đầu; `bep01` đang đăng nhập; `thungan01` ở trạng thái Mở. |
+| Input Data | Thử khoá `quanly01`; khoá `bep01` đang có phiên hoạt động; tạo `quanly02` (`TempPass@123`), đăng nhập và thử gọi API trước/sau khi đổi mật khẩu; đăng nhập `thungan01` sai mật khẩu 5 lần liên tiếp rồi nhập đúng mật khẩu ở lần 6. |
+| Expected Output | Chặn khoá quản lý cuối cùng (`409`); khoá `bep01` thu hồi phiên ngay lập tức; tài khoản mới có `can_doi_mat_khau = true` bị chặn `403` cho tới khi đổi mật khẩu; sai 5 lần trả `429` và từ chối cả mật khẩu đúng trong thời gian tạm khoá. |
+| Test steps | 1. `PATCH /api/quan-ly/nhan-vien/1/khoa`. 2. Đăng nhập `bep01`, khoá `bep01`, gọi lại `GET /api/auth/me`. 3. `POST /api/quan-ly/nhan-vien` tạo `quanly02`, đăng nhập, gọi `/api/quan-ly/mon`, gọi `/api/auth/doi-mat-khau`, gọi lại `/api/quan-ly/mon`. 4. Gửi 5 lần mật khẩu sai + 1 lần đúng cho `thungan01`. |
+| Actual Output | Khoá quản lý cuối trả `409 LAST_MANAGER_REQUIRED`; sau khi khoá `bep01`, phiên cũ gọi `/api/auth/me` bị văng `401` ngay; `quanly02` mới tạo có `can_doi_mat_khau: true`, bị chặn `403` cho đến khi đổi mật khẩu xong thì trả `200`; `thungan01` sai 4 lần trả `401`, lần 5 trả `429 LOGIN_TEMP_LOCKED`, lần 6 nhập đúng mật khẩu vẫn bị chặn `429`. (Chạy qua `server/tests/part-c.test.ts`, 2026-12-10 14:42). |
+| Result | **Passed** |
+
+### TC-17 — Kiểm tra bảo mật cookie, phiên và đầu vào (Phần nhân viên — C)
+
+| Trường | Nội dung |
+|---|---|
+| Related Use case | U014; yêu cầu N3, E6–E7 *(phần `device_token`/Origin phía khách A7 thuộc Người B, chạy bổ sung khi ghép B-01)* |
+| Context | Đăng nhập `quanly01` trên nhánh `develop`, commit `0b0ae86`. |
+| Input Data | Kiểm tra cờ cookie `ma_session`; gửi `POST /api/quan-ly/danh-muc` thiếu và có header `X-CSRF-Token`; đặt `thoi_gian_het_han` của `PHIEN_DANG_NHAP` về quá khứ rồi gọi `GET /api/quan-ly/mon`. |
+| Expected Output | Cookie `ma_session` có `HttpOnly` và `SameSite=Lax`; thao tác ghi thiếu `X-CSRF-Token` trả `403 CSRF_INVALID`; có token hợp lệ trả `201`; phiên quá hạn 8 giờ trả `401 SESSION_EXPIRED`. |
+| Test steps | 1. Kiểm tra header `Set-Cookie` sau `POST /api/auth/dang-nhap`. 2. Gọi `POST /api/quan-ly/danh-muc` không có và có `X-CSRF-Token`. 3. Cập nhật `thoi_gian_het_han` quá hạn trong DB rồi gọi `GET /api/quan-ly/mon`. |
+| Actual Output | Cookie `ma_session` có đủ `HttpOnly` và `SameSite=Lax`; POST thiếu `X-CSRF-Token` bị chặn `403 CSRF_INVALID`, có token trả `201`; phiên hết hạn trả `401 SESSION_EXPIRED`. *(Lưu ý: phần cookie `device_token` & kiểm tra `Origin` phía khách của TC-17 chưa chạy vì đang chờ Người B hoàn thành B-01)*. |
+| Result | **Passed (phần nhân viên)** / *Chờ ghép B-01 cho phần khách* |
+
 ## 5. Mẫu ghi nhận kết quả chạy
 
 | Trường | Giá trị |
@@ -213,6 +273,21 @@ Các ca dưới đây mô tả kết quả mong đợi; cột **Actual Output** 
 | Kết luận | Passed / Failed / Blocked |
 | Mã lỗi / liên kết bằng chứng |  |
 | Ghi chú chạy lại |  |
+
+### 5.1 Nhật ký chạy kiểm thử thực tế — Phần C (Nguyễn Minh Hoàng)
+
+- **Build / commit:** nhánh `develop`, commit `0b0ae86`
+- **Ngày giờ, người thực hiện:** `2026-12-10 14:42`, Nguyễn Minh Hoàng (Phần C)
+- **Môi trường:** Windows, Node.js `v24.15.0`, PostgreSQL `16-alpine` (Docker), Vitest `2.1.9` + Supertest, Chrome (chạy thử giao diện `M11`–`M14` & Thống kê tại `http://localhost:5173`)
+- **Bằng chứng tự động:** `npm --prefix server test` (`server/tests/part-c.test.ts`) — **9/9 tests passed** (4.22s); `server` & `client` ESLint **0 lỗi, 0 cảnh báo**; `tsc` & `vite build` đạt.
+
+| Test case ID | Phạm vi kiểm tra | Kết luận | Ghi chú |
+|---|---|---|---|
+| TC-12 | Phân quyền API theo vai trò (E7) | **Passed** | Đã test chéo `bếp`, `thu ngân`, `quản lý` và chưa đăng nhập |
+| TC-13 | Quản lý món, danh mục, song ngữ & lịch sử đơn (E1, E2, E8) | **Passed** | Đã test `422` danh mục còn món, `409` món đã vào đơn, cảnh báo thiếu EN |
+| TC-14 | Quản lý bàn, QR & tài khoản nhận tiền (E3, E4) | **Passed** | Đã test PNG QR, tạo lại QR khi `Trống`, chuyển `Ngừng sử dụng`, validate STK |
+| TC-15 | Quản lý nhân viên, khoá tức thì & tạm khoá 5 lần sai (E5, E6) | **Passed** | Đã test chặn khoá quản lý cuối, thu hồi phiên ngay, bắt đổi MK, khoá 5 lần sai |
+| TC-17 | Bảo mật cookie, CSRF, phiên 8 giờ (N3, E6–E7) | **Passed (phần C)** | Chạy lại vế `device_token` / `Origin` phía khách sau khi Người B xong B-01 |
 
 ## 6. Truy vết phạm vi kiểm thử
 
