@@ -4,6 +4,7 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { closeDb } from './db/knex';
 import { verifyStaffCookie } from './middlewares/auth';
+import { donDepLuotAi } from './modules/ai/ai.routes';
 import { logger } from './utils/logger';
 
 const app = createApp();
@@ -28,6 +29,11 @@ io.on('connection', async (socket) => {
   }
   // TODO (Người A - A-06): Xác thực PHIEN_TOKEN cho khách để vào phòng `phien:{ma_phien}`
 });
+
+// Phần B (F9): mỗi giờ xoá lượt AI cũ hơn 24 giờ. unref() để hẹn giờ này không giữ tiến trình sống.
+setInterval(() => {
+  donDepLuotAi().catch((err) => logger.warn({ err }, 'Dọn lượt AI thất bại'));
+}, 60 * 60 * 1000).unref();
 
 httpServer.listen(env.PORT, () => {
   logger.info({ port: env.PORT, env: env.NODE_ENV }, 'Server started');

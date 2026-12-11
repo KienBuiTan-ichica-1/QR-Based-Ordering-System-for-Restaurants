@@ -15,6 +15,10 @@ declare global {
   namespace Express {
     interface Request {
       staff?: StaffUser;
+      /** Phần B (B-01): token thiết bị khách, middleware ganThietBi gắn vào. */
+      deviceToken?: string;
+      /** Phần B (B-02): ngôn ngữ đã lưu của thiết bị (cột THIET_BI.ngon_ngu). */
+      ngonNguDaLuu?: 'vi' | 'en';
     }
   }
 }
