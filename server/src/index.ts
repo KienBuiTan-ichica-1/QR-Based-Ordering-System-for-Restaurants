@@ -4,6 +4,7 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { closeDb } from './db/knex';
 import { verifyStaffCookie } from './middlewares/auth';
+import { setSocketServer } from './socket/emitters';
 import { logger } from './utils/logger';
 
 const app = createApp();
@@ -16,6 +17,8 @@ export const io = new SocketIOServer(httpServer, {
     credentials: true,
   },
 });
+
+setSocketServer(io);
 
 io.on('connection', async (socket) => {
   const staff = await verifyStaffCookie(socket.handshake.headers.cookie);
