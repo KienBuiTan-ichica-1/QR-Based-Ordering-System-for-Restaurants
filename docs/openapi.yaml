@@ -1,0 +1,1937 @@
+openapi: 3.0.3
+info:
+  title: QR-Based Ordering System for Restaurants API
+  version: 1.0.0
+  description: |
+    Đặc tả REST API đầy đủ theo tài liệu thiết kế PA3 (Mục 6.1, 6.2, 6.3).
+    - Giao thức REST trên HTTPS, dữ liệu JSON (UTF-8), tiền tố `/api`.
+    - Khách sử dụng cookie HttpOnly `device_token` (`SameSite=Lax`, kiểm tra `Origin` ở thao tác ghi).
+    - Nhân viên sử dụng cookie HttpOnly `ma_session` kèm kiểm tra vai trò (`bếp`, `thu ngân`, `quản lý`) và chống CSRF ở thao tác ghi.
+    - Ngôn ngữ: tham số `lang=vi|en` hoặc giá trị lưu ở `THIET_BI.ngon_ngu`; thiếu bản tiếng Anh sẽ fallback về tiếng Việt.
+
+servers:
+  - url: http://localhost:4000/api
+    description: Local development server
+
+tags:
+  - name: Khách - Thực đơn & Thiết bị
+  - name: Khách - Phiên & Gọi món
+  - name: Khách - Thanh toán
+  - name: Khách - AI
+  - name: Nhân viên - Xác thực
+  - name: Bếp
+  - name: Thu ngân
+  - name: Quản lý - Thực đơn & Danh mục
+  - name: Quản lý - Bàn & Tài khoản nhận tiền
+  - name: Quản lý - Nhân viên
+
+components:
+  securitySchemes:
+    DeviceTokenCookie:
+      type: apiKey
+      in: cookie
+      name: device_token
+      description: Cookie HttpOnly cấp cho thiết bị khách ở lần truy cập đầu.
+    StaffSessionCookie:
+      type: apiKey
+      in: cookie
+      name: ma_session
+      description: Cookie HttpOnly lưu mã phiên đăng nhập của nhân viên.
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Dữ liệu không hợp lệ
+        details:
+          type: object
+          nullable: true
+
+    TheVi:
+      type: object
+      properties:
+        ma_the_vi:
+          type: integer
+        ma_code:
+          type: string
+          enum: [Cay, Ngọt, Chua, Mặn]
+        nhan_viet:
+          type: string
+        nhan_anh:
+          type: string
+
+    DanhMuc:
+      type: object
+      properties:
+        ma_danh_muc:
+          type: integer
+        ten_viet:
+          type: string
+        ten_anh:
+          type: string
+          nullable: true
+
+    MonMenu:
+      type: object
+      properties:
+        ma_mon:
+          type: integer
+        ten:
+          type: string
+          description: Tên theo ngôn ngữ đã chọn (fallback tiếng Việt nếu thiếu)
+        mo_ta:
+          type: string
+          nullable: true
+        nguyen_lieu:
+          type: string
+          nullable: true
+        hinh_anh:
+          type: string
+          nullable: true
+        gia:
+          type: number
+          example: 45000
+        ma_danh_muc:
+          type: integer
+        muc_cay:
+          type: integer
+          minimum: 0
+          maximum: 3
+        che_do_an:
+          type: string
+          nullable: true
+        tinh_trang:
+          type: string
+          enum: [Còn, Hết]
+        hien_thi:
+          type: string
+          enum: [Hiện, Ẩn]
+        da_het:
+          type: boolean
+          description: Cờ tiện ích cho UI hiển thị mờ khi món Hết
+        the_vi:
+          type: array
+          items:
+            $ref: '#/components/schemas/TheVi'
+
+    MonAdminInput:
+      type: object
+      required: [ten_viet, gia, ma_danh_muc]
+      properties:
+        ten_viet:
+          type: string
+          maxLength: 150
+        ten_anh:
+          type: string
+          maxLength: 150
+          nullable: true
+        mo_ta_viet:
+          type: string
+          nullable: true
+        mo_ta_anh:
+          type: string
+          nullable: true
+        nguyen_lieu_viet:
+          type: string
+          maxLength: 255
+          nullable: true
+        nguyen_lieu_anh:
+          type: string
+          maxLength: 255
+          nullable: true
+        hinh_anh:
+          type: string
+          maxLength: 255
+          nullable: true
+        gia:
+          type: number
+          minimum: 1
+        ma_danh_muc:
+          type: integer
+        muc_cay:
+          type: integer
+          minimum: 0
+          maximum: 3
+          default: 0
+        che_do_an:
+          type: string
+          maxLength: 50
+          nullable: true
+        tinh_trang:
+          type: string
+          enum: [Còn, Hết]
+          default: Còn
+        hien_thi:
+          type: string
+          enum: [Hiện, Ẩn]
+          default: Hiện
+        ma_the_vi_list:
+          type: array
+          items:
+            type: integer
+
+    MonTrongDon:
+      type: object
+      properties:
+        ma_mtd:
+          type: integer
+        ma_don:
+          type: integer
+        ma_mon:
+          type: integer
+        ten_mon:
+          type: string
+        so_luong:
+          type: integer
+          minimum: 1
+        don_gia_luc_dat:
+          type: number
+          minimum: 0
+        ghi_chu:
+          type: string
+          maxLength: 200
+          nullable: true
+        trang_thai:
+          type: string
+          enum: [Chờ, Đang làm, Xong, Huỷ]
+        nguoi_huy:
+          type: integer
+          nullable: true
+        ly_do_huy:
+          type: string
+          maxLength: 255
+          nullable: true
+        thoi_gian_huy:
+          type: string
+          format: date-time
+          nullable: true
+        thoi_gian_doi_trang_thai:
+          type: string
+          format: date-time
+
+    Don:
+      type: object
+      properties:
+        ma_don:
+          type: integer
+        ma_phien:
+          type: integer
+        ma_yeu_cau:
+          type: string
+        device_token:
+          type: string
+        thoi_gian_gui:
+          type: string
+          format: date-time
+        mon_trong_don:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonTrongDon'
+
+    HoaDon:
+      type: object
+      properties:
+        ma_hoa_don:
+          type: integer
+        ma_phien:
+          type: integer
+        ma_tai_khoan_nhan_tien:
+          type: integer
+          nullable: true
+        tong_tien:
+          type: number
+          minimum: 0
+        hinh_thuc_khach_chon:
+          type: string
+          enum: [Tiền mặt, Chuyển khoản]
+          nullable: true
+        hinh_thuc_tt:
+          type: string
+          enum: [Tiền mặt, Chuyển khoản]
+          nullable: true
+        trang_thai:
+          type: string
+          enum: [Chờ thanh toán, Đã thanh toán, Đã huỷ]
+        thoi_gian:
+          type: string
+          format: date-time
+        nguoi_xac_nhan:
+          type: integer
+          nullable: true
+        da_bao_da_chuyen_khoan:
+          type: boolean
+        thoi_gian_bao_chuyen_khoan:
+          type: string
+          format: date-time
+          nullable: true
+        thoi_gian_xac_nhan:
+          type: string
+          format: date-time
+          nullable: true
+        snapshot_ngan_hang:
+          type: string
+          nullable: true
+        snapshot_so_tai_khoan:
+          type: string
+          nullable: true
+        snapshot_ten_chu:
+          type: string
+          nullable: true
+
+    Ban:
+      type: object
+      properties:
+        ma_ban:
+          type: integer
+        ten_ban:
+          type: string
+        khu_vuc:
+          type: string
+        trang_thai:
+          type: string
+          enum: [Trống, Đang phục vụ, Chờ thanh toán, Ngừng sử dụng]
+        ma_qr:
+          type: string
+          nullable: true
+        da_co_hoa_don:
+          type: boolean
+
+    TaiKhoanNhanTien:
+      type: object
+      required: [ngan_hang, so_tai_khoan, ten_chu_tai_khoan]
+      properties:
+        ma_tai_khoan:
+          type: integer
+        ngan_hang:
+          type: string
+          maxLength: 100
+        so_tai_khoan:
+          type: string
+          maxLength: 50
+        ten_chu_tai_khoan:
+          type: string
+          maxLength: 100
+
+    TaiKhoanNhanVien:
+      type: object
+      properties:
+        ma_tai_khoan:
+          type: integer
+        ten_dang_nhap:
+          type: string
+        ho_ten:
+          type: string
+        vai_tro:
+          type: string
+          enum: [bếp, thu ngân, quản lý]
+        trang_thai:
+          type: string
+          enum: [Mở, Khoá]
+        can_doi_mat_khau:
+          type: boolean
+        khoa_den:
+          type: string
+          format: date-time
+          nullable: true
+
+paths:
+  # ==========================================================================
+  # 6.2 API PHÍA KHÁCH
+  # ==========================================================================
+
+  /menu:
+    get:
+      tags: [Khách - Thực đơn & Thiết bị]
+      summary: Lấy thực đơn đang Hiện theo bàn và ngôn ngữ (U001, B1, B2)
+      parameters:
+        - name: ban
+          in: query
+          required: true
+          schema:
+            type: integer
+          description: Mã bàn từ mã QR
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [vi, en]
+          description: Ngôn ngữ mong muốn (mặc định lấy theo THIET_BI.ngon_ngu)
+      responses:
+        '200':
+          description: Danh sách danh mục và món đang Hiện (món Hết trả kèm cờ để hiển thị mờ)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ban:
+                    $ref: '#/components/schemas/Ban'
+                  ngon_ngu:
+                    type: string
+                    enum: [vi, en]
+                  danh_muc:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DanhMuc'
+                  mon:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MonMenu'
+        '404':
+          description: Mã QR/bàn không hợp lệ hoặc bàn Ngừng sử dụng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /thiet-bi/ngon-ngu:
+    put:
+      tags: [Khách - Thực đơn & Thiết bị]
+      summary: Lưu ngôn ngữ ưa thích theo device_token (U001, B8, N8)
+      security:
+        - DeviceTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ngon_ngu]
+              properties:
+                ngon_ngu:
+                  type: string
+                  enum: [vi, en]
+      responses:
+        '200':
+          description: Đã cập nhật ngôn ngữ thiết bị
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ngon_ngu:
+                    type: string
+                    enum: [vi, en]
+        '400':
+          description: Giá trị ngôn ngữ không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /phien/vao:
+    post:
+      tags: [Khách - Phiên & Gọi món]
+      summary: Nhập mã truy cập 6 chữ số để vào phiên bàn (U003, A5-A7)
+      security:
+        - DeviceTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ma_ban, ma_truy_cap]
+              properties:
+                ma_ban:
+                  type: integer
+                ma_truy_cap:
+                  type: string
+                  minLength: 6
+                  maxLength: 6
+                  example: '123456'
+      responses:
+        '200':
+          description: Vào phiên thành công, cấp PHIEN_TOKEN
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_phien:
+                    type: integer
+                  ma_ban:
+                    type: integer
+                  trang_thai:
+                    type: string
+                    enum: [Đang phục vụ, Đã chốt, Đã đóng]
+        '401':
+          description: Sai mã truy cập (kèm số lần còn lại)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - type: object
+                    properties:
+                      so_lan_con_lai:
+                        type: integer
+        '429':
+          description: Sai mã 5 lần liên tiếp, bị khoá 5 phút (kèm khoa_den)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ErrorResponse'
+                  - type: object
+                    properties:
+                      khoa_den:
+                        type: string
+                        format: date-time
+
+  /phien/trang-thai:
+    get:
+      tags: [Khách - Phiên & Gọi món]
+      summary: Kiểm tra trạng thái vào bàn của thiết bị (U003, U004, A5, A6)
+      security:
+        - DeviceTokenCookie: []
+      parameters:
+        - name: ban
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Trạng thái thiết bị với bàn
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  da_vao_ban:
+                    type: boolean
+                  phien_dang_mo:
+                    type: boolean
+                  ma_phien:
+                    type: integer
+                    nullable: true
+                  trang_thai_phien:
+                    type: string
+                    enum: [Đang phục vụ, Đã chốt, Đã đóng]
+                    nullable: true
+                  khoa_den:
+                    type: string
+                    format: date-time
+                    nullable: true
+
+  /phien/don:
+    get:
+      tags: [Khách - Phiên & Gọi món]
+      summary: Lấy danh sách đơn của bàn và tạm tính (U005, B6, B7)
+      security:
+        - DeviceTokenCookie: []
+      responses:
+        '200':
+          description: Mọi đơn của bàn, trạng thái từng món, món huỷ kèm lý do và tạm tính
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_phien:
+                    type: integer
+                  don:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Don'
+                  tam_tinh:
+                    type: number
+        '403':
+          description: Chưa vào bàn hoặc token không còn hiệu lực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /don:
+    post:
+      tags: [Khách - Phiên & Gọi món]
+      summary: Gửi đơn gọi món mới (U004, B3-B5)
+      security:
+        - DeviceTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ma_yeu_cau, items]
+              properties:
+                ma_yeu_cau:
+                  type: string
+                  maxLength: 100
+                  description: Idempotency key do client sinh để chống gửi trùng
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [ma_mon, so_luong, gia_khach_thay]
+                    properties:
+                      ma_mon:
+                        type: integer
+                      so_luong:
+                        type: integer
+                        minimum: 1
+                      ghi_chu:
+                        type: string
+                        maxLength: 200
+                        nullable: true
+                      gia_khach_thay:
+                        type: number
+                        description: Giá khách thấy lúc thêm vào giỏ để phát hiện đổi giá (B4)
+      responses:
+        '201':
+          description: Tạo đơn thành công (hoặc trả đơn cũ nếu trùng ma_yeu_cau)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Don'
+        '400':
+          description: Dữ liệu không hợp lệ (ví dụ ghi chú quá 200 ký tự)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Chưa vào bàn hoặc phiên không ở trạng thái Đang phục vụ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Giá món trong giỏ đã thay đổi, kèm giá mới để khách xác nhận lại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Vi phạm quy tắc nghiệp vụ (quá 20 món/đơn, món Hết hoặc Ẩn)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Vượt giới hạn 5 đơn/phút/thiết bị (B4)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /phien/tam-tinh:
+    get:
+      tags: [Khách - Thanh toán]
+      summary: Lấy tổng tiền tạm tính các món chưa huỷ (U010, D1)
+      security:
+        - DeviceTokenCookie: []
+      responses:
+        '200':
+          description: Tổng tiền tạm tính
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_phien:
+                    type: integer
+                  tam_tinh:
+                    type: number
+        '403':
+          description: Chưa vào bàn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /phien/chot:
+    post:
+      tags: [Khách - Thanh toán]
+      summary: Chốt đơn và tạo hoá đơn Chờ thanh toán (U010, D1-D3)
+      security:
+        - DeviceTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [xac_nhan]
+              properties:
+                xac_nhan:
+                  type: boolean
+                  enum: [true]
+      responses:
+        '201':
+          description: Đã chốt phiên, tạo hoá đơn Chờ thanh toán
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoaDon'
+        '403':
+          description: Chưa vào bàn hoặc phiên không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Phiên đã chốt hoặc đã có hoá đơn Chờ thanh toán
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /hoa-don/{id}/hinh-thuc:
+    put:
+      tags: [Khách - Thanh toán]
+      summary: Khách chọn hình thức thanh toán (U010, D4)
+      security:
+        - DeviceTokenCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hinh_thuc]
+              properties:
+                hinh_thuc:
+                  type: string
+                  enum: [Tiền mặt, Chuyển khoản]
+      responses:
+        '200':
+          description: Đã cập nhật hình thức thanh toán; nếu Chuyển khoản sẽ kèm dữ liệu VietQR
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hoa_don:
+                    $ref: '#/components/schemas/HoaDon'
+                  vietqr:
+                    type: object
+                    nullable: true
+                    properties:
+                      ngan_hang:
+                        type: string
+                      so_tai_khoan:
+                        type: string
+                      ten_chu:
+                        type: string
+                      so_tien:
+                        type: number
+                      noi_dung:
+                        type: string
+                      qr_url:
+                        type: string
+        '403':
+          description: Không thuộc phiên hoặc phiên chưa chốt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy hoá đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      tags: [Thu ngân]
+      summary: Thu ngân đổi hình thức thanh toán cuối cùng (U011 4b)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hinh_thuc]
+              properties:
+                hinh_thuc:
+                  type: string
+                  enum: [Tiền mặt, Chuyển khoản]
+      responses:
+        '200':
+          description: Đã đổi hinh_thuc_tt, giữ nguyên hinh_thuc_khach_chon
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoaDon'
+        '403':
+          description: Sai vai trò (chỉ thu ngân)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Hoá đơn không còn ở trạng thái Chờ thanh toán
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /hoa-don/{id}/da-chuyen-khoan:
+    post:
+      tags: [Khách - Thanh toán]
+      summary: Khách báo "Tôi đã chuyển khoản" (U010, D5)
+      security:
+        - DeviceTokenCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã ghi nhận da_bao_da_chuyen_khoan (không đóng bàn)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoaDon'
+        '403':
+          description: Không thuộc phiên hoặc phiên chưa chốt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /hoa-don/{id}:
+    get:
+      tags: [Khách - Thanh toán]
+      summary: Xem trạng thái hoá đơn (chỉ đọc, cho phép cả sau khi phiên đóng) (U010, U011, D7)
+      security:
+        - DeviceTokenCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Thông tin và trạng thái hoá đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoaDon'
+        '403':
+          description: Thiết bị chưa từng thuộc phiên chứa hoá đơn này
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Không tìm thấy hoá đơn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /ai/goi-y:
+    post:
+      tags: [Khách - AI]
+      summary: Gợi ý món ăn bằng AI (tối đa 5 món, fallback sau 10s) (U006, F1-F4, F6-F9)
+      security:
+        - DeviceTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                khau_vi:
+                  type: array
+                  items:
+                    type: string
+                  example: [Cay, Ngọt]
+                che_do_an:
+                  type: string
+                  nullable: true
+                  example: Ăn chay
+                ngan_sach:
+                  type: number
+                  nullable: true
+                  example: 100000
+                ghi_chu:
+                  type: string
+                  maxLength: 300
+                  nullable: true
+                lang:
+                  type: string
+                  enum: [vi, en]
+      responses:
+        '200':
+          description: Danh sách tối đa 5 món gợi ý kèm lý do và lưu ý dị ứng
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fallback:
+                    type: boolean
+                    description: true nếu AI lỗi hoặc quá 10 giây
+                  luu_y_di_ung:
+                    type: string
+                  goi_y:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      properties:
+                        mon:
+                          $ref: '#/components/schemas/MonMenu'
+                        ly_do:
+                          type: string
+        '429':
+          description: Vượt quá 20 lượt hỏi AI trong 24 giờ (F9)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /ai/hoi-dap:
+    post:
+      tags: [Khách - AI]
+      summary: Hỏi đáp về một món ăn bằng AI (U007, F5-F9)
+      security:
+        - DeviceTokenCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ma_mon, cau_hoi]
+              properties:
+                ma_mon:
+                  type: integer
+                cau_hoi:
+                  type: string
+                  maxLength: 300
+                lang:
+                  type: string
+                  enum: [vi, en]
+      responses:
+        '200':
+          description: Câu trả lời từ AI (câu hỏi dị ứng trả câu cố định)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tra_loi:
+                    type: string
+                  fallback:
+                    type: boolean
+                  la_cau_hoi_di_ung:
+                    type: boolean
+        '400':
+          description: Câu hỏi quá 300 ký tự hoặc thiếu dữ liệu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Vượt quá 20 lượt hỏi AI trong 24 giờ (F9)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==========================================================================
+  # 6.3 API PHÍA NHÂN VIÊN — XÁC THỰC
+  # ==========================================================================
+
+  /auth/dang-nhap:
+    post:
+      tags: [Nhân viên - Xác thực]
+      summary: Đăng nhập nhân viên (U014, E6)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ten_dang_nhap, mat_khau]
+              properties:
+                ten_dang_nhap:
+                  type: string
+                mat_khau:
+                  type: string
+      responses:
+        '200':
+          description: Đăng nhập thành công, đặt cookie HttpOnly ma_session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_tai_khoan:
+                    type: integer
+                  ten_dang_nhap:
+                    type: string
+                  ho_ten:
+                    type: string
+                  vai_tro:
+                    type: string
+                    enum: [bếp, thu ngân, quản lý]
+                  can_doi_mat_khau:
+                    type: boolean
+        '401':
+          description: Sai tên đăng nhập hoặc mật khẩu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Tạm khoá sau 5 lần sai mật khẩu, kèm thời gian còn lại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/dang-xuat:
+    post:
+      tags: [Nhân viên - Xác thực]
+      summary: Đăng xuất và xoá phiên đăng nhập (U014)
+      security:
+        - StaffSessionCookie: []
+      responses:
+        '200':
+          description: Đã đăng xuất
+
+  /auth/doi-mat-khau:
+    post:
+      tags: [Nhân viên - Xác thực]
+      summary: Đổi mật khẩu nhân viên và tắt cờ can_doi_mat_khau (U014)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mat_khau_cu, mat_khau_moi]
+              properties:
+                mat_khau_cu:
+                  type: string
+                mat_khau_moi:
+                  type: string
+                  minLength: 8
+      responses:
+        '200':
+          description: Đổi mật khẩu thành công
+        '400':
+          description: Mật khẩu mới không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Mật khẩu cũ không đúng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==========================================================================
+  # 6.3 API PHÍA NHÂN VIÊN — BẾP
+  # ==========================================================================
+
+  /bep/mon:
+    get:
+      tags: [Bếp]
+      summary: Danh sách món cần làm hoặc vừa xong trong 10 phút (U008, C1, C2)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: tab
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [dang-xu-ly, vua-xong]
+      responses:
+        '200':
+          description: Danh sách món theo thứ tự gửi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/MonTrongDon'
+                    - type: object
+                      properties:
+                        ten_ban:
+                          type: string
+                        thoi_gian_gui:
+                          type: string
+                          format: date-time
+                        la_mon_moi:
+                          type: boolean
+        '403':
+          description: Sai vai trò (chỉ bếp)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /mon-trong-don/{id}/trang-thai:
+    patch:
+      tags: [Bếp]
+      summary: Cập nhật trạng thái món (Đang làm, Xong, hoặc hoàn tác Xong -> Đang làm trong 10 phút) (U008, C3)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trang_thai]
+              properties:
+                trang_thai:
+                  type: string
+                  enum: [Đang làm, Xong]
+      responses:
+        '200':
+          description: Đã cập nhật trạng thái món
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonTrongDon'
+        '403':
+          description: Sai vai trò (chỉ bếp)
+        '409':
+          description: Sai thứ tự chuyển trạng thái hoặc quá 10 phút hoàn tác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /mon-trong-don/{id}/huy:
+    post:
+      tags: [Bếp, Thu ngân]
+      summary: Huỷ món đang ở trạng thái Chờ (U009, C5)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ly_do]
+              properties:
+                ly_do:
+                  type: string
+                  maxLength: 255
+      responses:
+        '200':
+          description: Đã huỷ món, ghi nhận nguoi_huy, ly_do_huy, thoi_gian_huy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonTrongDon'
+        '403':
+          description: Sai vai trò (chỉ bếp hoặc thu ngân)
+        '409':
+          description: Món không còn ở trạng thái Chờ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /bep/mon/{id}/tinh-trang:
+    patch:
+      tags: [Bếp]
+      summary: Đánh dấu món Còn hoặc Hết (U008, C4)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tinh_trang]
+              properties:
+                tinh_trang:
+                  type: string
+                  enum: [Còn, Hết]
+      responses:
+        '200':
+          description: Đã cập nhật tình trạng; khi Hết kèm danh sách món đang Chờ của món đó để huỷ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_mon:
+                    type: integer
+                  tinh_trang:
+                    type: string
+                    enum: [Còn, Hết]
+                  mon_dang_cho:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MonTrongDon'
+        '403':
+          description: Sai vai trò (chỉ bếp)
+
+  # ==========================================================================
+  # 6.3 API PHÍA NHÂN VIÊN — THU NGÂN
+  # ==========================================================================
+
+  /ban:
+    get:
+      tags: [Thu ngân]
+      summary: Danh sách bàn kèm trạng thái, mã truy cập phiên mở và cờ đã báo chuyển khoản (U002, U011)
+      security:
+        - StaffSessionCookie: []
+      responses:
+        '200':
+          description: Danh sách bàn cho thu ngân
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/Ban'
+                    - type: object
+                      properties:
+                        ma_phien:
+                          type: integer
+                          nullable: true
+                        ma_truy_cap:
+                          type: string
+                          nullable: true
+                        da_bao_da_chuyen_khoan:
+                          type: boolean
+        '403':
+          description: Sai vai trò (chỉ thu ngân)
+
+  /ban/{id}/mo:
+    post:
+      tags: [Thu ngân]
+      summary: Mở bàn Trống, tạo phiên mới và mã truy cập 6 chữ số (U002, A3)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Mở bàn thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_phien:
+                    type: integer
+                  ma_ban:
+                    type: integer
+                  ma_truy_cap:
+                    type: string
+                    example: '482910'
+                  trang_thai:
+                    type: string
+                    enum: [Đang phục vụ]
+        '409':
+          description: Bàn không ở trạng thái Trống hoặc đã có phiên chưa đóng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /phien/{id}/cap-ma-moi:
+    post:
+      tags: [Thu ngân]
+      summary: Cấp mã truy cập mới cho phiên và thu hồi mã/token cũ (U002, A4)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Mã truy cập mới
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ma_phien:
+                    type: integer
+                  ma_truy_cap:
+                    type: string
+
+  /phien/{id}/don:
+    get:
+      tags: [Thu ngân]
+      summary: Xem các đơn và món của phiên bàn (U009, U011)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách đơn của phiên
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Don'
+
+  /ban/{id}/hoa-don:
+    get:
+      tags: [Thu ngân]
+      summary: Lấy hoá đơn Chờ thanh toán của bàn (U011)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Hoá đơn Chờ thanh toán của bàn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoaDon'
+        '404':
+          description: Bàn chưa có hoá đơn Chờ thanh toán
+
+  /hoa-don/{id}/xac-nhan:
+    post:
+      tags: [Thu ngân]
+      summary: Xác nhận đã thanh toán và đóng phiên nguyên tử (U011, D6, D7, A8)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã xác nhận thanh toán, đóng phiên, thu hồi mã/token và đưa bàn về Trống
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HoaDon'
+        '409':
+          description: Hoá đơn đã được thu ngân khác xác nhận hoặc đã huỷ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /phien/{id}/mo-lai:
+    post:
+      tags: [Thu ngân]
+      summary: Mở lại phiên trước khi xác nhận thanh toán (huỷ hoá đơn tạm) (U011, D8)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                xac_nhan_canh_bao:
+                  type: boolean
+                  description: Bắt buộc true nếu khách đã báo đã chuyển khoản
+      responses:
+        '200':
+          description: Hoá đơn tạm chuyển Đã huỷ, phiên và bàn về Đang phục vụ
+        '409':
+          description: Cần xac_nhan_canh_bao hoặc trạng thái không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ==========================================================================
+  # 6.3 API PHÍA NHÂN VIÊN — QUẢN LÝ
+  # ==========================================================================
+
+  /quan-ly/mon:
+    get:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Danh sách món ăn có tìm kiếm và lọc danh mục (U012, E1)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: ma_danh_muc
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Danh sách món ăn
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MonMenu'
+    post:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Thêm món ăn mới (U012, E1)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MonAdminInput'
+      responses:
+        '201':
+          description: Đã tạo món mới
+
+  /quan-ly/mon/{id}:
+    put:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Cập nhật thông tin món ăn (U012, E1)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MonAdminInput'
+      responses:
+        '200':
+          description: Đã cập nhật món
+    delete:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Xoá món nếu chưa từng nằm trong đơn, ngược lại trả 409 gợi ý chuyển sang Ẩn (U012, E2)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Đã xoá món
+        '409':
+          description: Món đã từng nằm trong đơn, hãy chuyển sang Ẩn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /quan-ly/anh:
+    post:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Tải lên tệp ảnh món ăn (U012, E1, B1)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Đường dẫn ảnh đã lưu trên server
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hinh_anh:
+                    type: string
+                    example: /uploads/mon-123.jpg
+
+  /quan-ly/mon/{id}/hien-thi:
+    patch:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Đổi trạng thái hiển thị món (Hiện / Ẩn) (U012, B2)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hien_thi]
+              properties:
+                hien_thi:
+                  type: string
+                  enum: [Hiện, Ẩn]
+      responses:
+        '200':
+          description: Đã cập nhật trạng thái hiển thị
+
+  /quan-ly/danh-muc:
+    get:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Danh sách danh mục (U012, E8)
+      security:
+        - StaffSessionCookie: []
+      responses:
+        '200':
+          description: Danh sách danh mục
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DanhMuc'
+    post:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Tạo danh mục mới (U012, E8)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ten_viet]
+              properties:
+                ten_viet:
+                  type: string
+                  maxLength: 100
+                ten_anh:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+      responses:
+        '201':
+          description: Đã tạo danh mục
+
+  /quan-ly/danh-muc/{id}:
+    put:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Cập nhật danh mục (U012, E8)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ten_viet]
+              properties:
+                ten_viet:
+                  type: string
+                  maxLength: 100
+                ten_anh:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+      responses:
+        '200':
+          description: Đã cập nhật danh mục
+    delete:
+      tags: [Quản lý - Thực đơn & Danh mục]
+      summary: Xoá danh mục (trả 422 nếu còn món thuộc danh mục) (U012, E8)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Đã xoá danh mục
+        '422':
+          description: Danh mục vẫn còn món
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /quan-ly/ban:
+    get:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Danh sách bàn (U013, E3)
+      security:
+        - StaffSessionCookie: []
+      responses:
+        '200':
+          description: Danh sách bàn
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ban'
+    post:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Thêm bàn mới (U013, E3)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ten_ban, khu_vuc]
+              properties:
+                ten_ban:
+                  type: string
+                  maxLength: 50
+                khu_vuc:
+                  type: string
+                  maxLength: 50
+      responses:
+        '201':
+          description: Đã tạo bàn mới
+
+  /quan-ly/ban/{id}:
+    put:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Cập nhật thông tin bàn (U013, E3)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ten_ban:
+                  type: string
+                  maxLength: 50
+                khu_vuc:
+                  type: string
+                  maxLength: 50
+                trang_thai:
+                  type: string
+                  enum: [Trống, Ngừng sử dụng]
+      responses:
+        '200':
+          description: Đã cập nhật bàn
+    delete:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Xoá bàn (không xoá bàn đang phục vụ/chờ thanh toán; bàn đã từng có hoá đơn chuyển Ngừng sử dụng) (U013, E3)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã xoá hoặc chuyển sang Ngừng sử dụng
+        '409':
+          description: Bàn đang phục vụ hoặc chờ thanh toán
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /quan-ly/ban/{id}/qr:
+    get:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Tải ảnh mã QR của bàn (U013, A1, E3)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Ảnh QR PNG
+          content:
+            image/png:
+              schema:
+                type: string
+                format: binary
+    post:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Tạo lại mã QR cho bàn (chỉ khi bàn Trống) (U013, A1, E3)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã tạo lại mã QR
+        '409':
+          description: Bàn không ở trạng thái Trống
+
+  /quan-ly/tai-khoan-nhan-tien:
+    get:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Xem thông tin tài khoản nhận tiền (U013, E4)
+      security:
+        - StaffSessionCookie: []
+      responses:
+        '200':
+          description: Tài khoản nhận tiền hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaiKhoanNhanTien'
+    put:
+      tags: [Quản lý - Bàn & Tài khoản nhận tiền]
+      summary: Cập nhật tài khoản nhận tiền (không ảnh hưởng snapshot hoá đơn cũ) (U013, E4)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaiKhoanNhanTien'
+      responses:
+        '200':
+          description: Đã cập nhật tài khoản nhận tiền
+
+  /quan-ly/nhan-vien:
+    get:
+      tags: [Quản lý - Nhân viên]
+      summary: Danh sách tài khoản nhân viên (U015, E5)
+      security:
+        - StaffSessionCookie: []
+      responses:
+        '200':
+          description: Danh sách nhân viên
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaiKhoanNhanVien'
+    post:
+      tags: [Quản lý - Nhân viên]
+      summary: Tạo tài khoản nhân viên mới (U015, E5)
+      security:
+        - StaffSessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ten_dang_nhap, ho_ten, vai_tro, mat_khau]
+              properties:
+                ten_dang_nhap:
+                  type: string
+                  maxLength: 50
+                ho_ten:
+                  type: string
+                  maxLength: 100
+                vai_tro:
+                  type: string
+                  enum: [bếp, thu ngân, quản lý]
+                mat_khau:
+                  type: string
+                  minLength: 8
+      responses:
+        '201':
+          description: Đã tạo tài khoản nhân viên
+
+  /quan-ly/nhan-vien/{id}/khoa:
+    patch:
+      tags: [Quản lý - Nhân viên]
+      summary: Khoá tài khoản nhân viên (U015, E5)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã khoá tài khoản
+
+  /quan-ly/nhan-vien/{id}/mo-khoa:
+    patch:
+      tags: [Quản lý - Nhân viên]
+      summary: Mở khoá tài khoản nhân viên (U015, E5)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Đã mở khoá tài khoản
+
+  /quan-ly/nhan-vien/{id}/vai-tro:
+    patch:
+      tags: [Quản lý - Nhân viên]
+      summary: Gán vai trò cho nhân viên (U015, E5)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vai_tro]
+              properties:
+                vai_tro:
+                  type: string
+                  enum: [bếp, thu ngân, quản lý]
+      responses:
+        '200':
+          description: Đã cập nhật vai trò
+
+  /quan-ly/nhan-vien/{id}/dat-lai-mat-khau:
+    post:
+      tags: [Quản lý - Nhân viên]
+      summary: Đặt mật khẩu tạm và bật cờ can_doi_mat_khau (U015, E5)
+      security:
+        - StaffSessionCookie: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mat_khau_tam]
+              properties:
+                mat_khau_tam:
+                  type: string
+                  minLength: 8
+      responses:
+        '200':
+          description: Đã đặt lại mật khẩu tạm và bật cờ can_doi_mat_khau

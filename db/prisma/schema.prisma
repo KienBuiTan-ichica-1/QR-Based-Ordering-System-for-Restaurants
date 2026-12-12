@@ -1,0 +1,376 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../server/src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// 4.2.15 Các kiểu liệt kê dùng chung (9 kiểu ENUM)
+// ============================================================================
+
+enum TrangThaiBan {
+  TRONG          @map("Trống")
+  DANG_PHUC_VU   @map("Đang phục vụ")
+  CHO_THANH_TOAN @map("Chờ thanh toán")
+  NGUNG_SU_DUNG  @map("Ngừng sử dụng")
+
+  @@map("trang_thai_ban")
+}
+
+enum TrangThaiPhien {
+  DANG_PHUC_VU @map("Đang phục vụ")
+  DA_CHOT      @map("Đã chốt")
+  DA_DONG      @map("Đã đóng")
+
+  @@map("trang_thai_phien")
+}
+
+enum TrangThaiMonTrongDon {
+  CHO      @map("Chờ")
+  DANG_LAM @map("Đang làm")
+  XONG     @map("Xong")
+  HUY      @map("Huỷ")
+
+  @@map("trang_thai_mon_trong_don")
+}
+
+enum TinhTrangMon {
+  CON @map("Còn")
+  HET @map("Hết")
+
+  @@map("tinh_trang_mon")
+}
+
+enum HienThiMon {
+  HIEN @map("Hiện")
+  AN   @map("Ẩn")
+
+  @@map("hien_thi_mon")
+}
+
+enum HinhThucTt {
+  TIEN_MAT     @map("Tiền mặt")
+  CHUYEN_KHOAN @map("Chuyển khoản")
+
+  @@map("hinh_thuc_tt")
+}
+
+enum TrangThaiHoaDon {
+  CHO_THANH_TOAN @map("Chờ thanh toán")
+  DA_THANH_TOAN  @map("Đã thanh toán")
+  DA_HUY         @map("Đã huỷ")
+
+  @@map("trang_thai_hoa_don")
+}
+
+enum VaiTroNv {
+  BEP      @map("bếp")
+  THU_NGAN @map("thu ngân")
+  QUAN_LY  @map("quản lý")
+
+  @@map("vai_tro_nv")
+}
+
+enum TrangThaiTk {
+  MO   @map("Mở")
+  KHOA @map("Khoá")
+
+  @@map("trang_thai_tk")
+}
+
+// ============================================================================
+// 4.2.1 Bảng BAN
+// ============================================================================
+
+model Ban {
+  ma_ban        Int          @id @default(autoincrement())
+  ten_ban       String       @unique @db.VarChar(50)
+  khu_vuc       String       @db.VarChar(50)
+  trang_thai    TrangThaiBan @default(TRONG)
+  ma_qr         String?      @db.VarChar(255)
+  da_co_hoa_don Boolean      @default(false)
+
+  phien Phien[]
+
+  @@map("ban")
+}
+
+// ============================================================================
+// 4.2.2 Bảng PHIEN
+// Ràng buộc bổ sung (migration.sql):
+//   Partial unique index trên ma_ban WHERE trang_thai <> 'Đã đóng'
+// ============================================================================
+
+model Phien {
+  ma_phien       Int            @id @default(autoincrement())
+  ma_ban         Int
+  ma_truy_cap    String?        @unique @db.Char(6)
+  trang_thai     TrangThaiPhien @default(DANG_PHUC_VU)
+  thoi_gian_mo   DateTime       @default(now()) @db.Timestamp()
+  thoi_gian_dong DateTime?      @db.Timestamp()
+
+  ban         Ban          @relation(fields: [ma_ban], references: [ma_ban], onDelete: Restrict)
+  don         Don[]
+  hoa_don     HoaDon[]
+  phien_token PhienToken[]
+
+  @@map("phien")
+}
+
+// ============================================================================
+// 4.2.3 Bảng DON
+// ============================================================================
+
+model Don {
+  ma_don        Int      @id @default(autoincrement())
+  ma_phien      Int
+  ma_yeu_cau    String   @db.VarChar(100)
+  device_token  String   @db.VarChar(100)
+  thoi_gian_gui DateTime @default(now()) @db.Timestamp()
+
+  phien         Phien         @relation(fields: [ma_phien], references: [ma_phien], onDelete: Restrict)
+  thiet_bi      ThietBi       @relation(fields: [device_token], references: [device_token], onDelete: Restrict)
+  mon_trong_don MonTrongDon[]
+
+  @@unique([ma_phien, ma_yeu_cau])
+  @@index([device_token, thoi_gian_gui], map: "idx_don_device_time")
+  @@map("don")
+}
+
+// ============================================================================
+// 4.2.4 Bảng MON_TRONG_DON
+// Ràng buộc bổ sung (migration.sql):
+//   CHECK (so_luong > 0), CHECK (don_gia_luc_dat >= 0)
+// ============================================================================
+
+model MonTrongDon {
+  ma_mtd                   Int                  @id @default(autoincrement())
+  ma_don                   Int
+  ma_mon                   Int
+  so_luong                 Int
+  don_gia_luc_dat          Decimal              @db.Decimal(15, 0)
+  ghi_chu                  String?              @db.VarChar(200)
+  trang_thai               TrangThaiMonTrongDon @default(CHO)
+  nguoi_huy                Int?
+  ly_do_huy                String?              @db.VarChar(255)
+  thoi_gian_huy            DateTime?            @db.Timestamp()
+  thoi_gian_doi_trang_thai DateTime             @default(now()) @db.Timestamp()
+
+  don           Don               @relation(fields: [ma_don], references: [ma_don], onDelete: Cascade)
+  mon           Mon               @relation(fields: [ma_mon], references: [ma_mon], onDelete: Restrict)
+  nhan_vien_huy TaiKhoanNhanVien? @relation("NguoiHuyMon", fields: [nguoi_huy], references: [ma_tai_khoan], onDelete: SetNull)
+
+  @@index([ma_mon], map: "idx_mon_trong_don_mon")
+  @@map("mon_trong_don")
+}
+
+// ============================================================================
+// 4.2.5 Bảng MON
+// Ràng buộc bổ sung (migration.sql):
+//   CHECK (gia > 0), CHECK (muc_cay BETWEEN 0 AND 3)
+// ============================================================================
+
+model Mon {
+  ma_mon           Int          @id @default(autoincrement())
+  ten_viet         String       @db.VarChar(150)
+  ten_anh          String?      @db.VarChar(150)
+  mo_ta_viet       String?      @db.Text
+  mo_ta_anh        String?      @db.Text
+  nguyen_lieu_viet String?      @db.VarChar(255)
+  nguyen_lieu_anh  String?      @db.VarChar(255)
+  hinh_anh         String?      @db.VarChar(255)
+  gia              Decimal      @db.Decimal(15, 0)
+  ma_danh_muc      Int
+  muc_cay          Int          @default(0) @db.SmallInt
+  che_do_an        String?      @db.VarChar(50)
+  tinh_trang       TinhTrangMon @default(CON)
+  hien_thi         HienThiMon   @default(HIEN)
+
+  danh_muc      DanhMuc       @relation(fields: [ma_danh_muc], references: [ma_danh_muc], onDelete: Restrict)
+  mon_the_vi    MonTheVi[]
+  mon_trong_don MonTrongDon[]
+
+  @@map("mon")
+}
+
+// ============================================================================
+// 4.2.6 Bảng THE_VI và MON_THE_VI
+// ============================================================================
+
+model TheVi {
+  ma_the_vi Int    @id @default(autoincrement())
+  ma_code   String @unique @db.VarChar(20)
+  nhan_viet String @db.VarChar(50)
+  nhan_anh  String @db.VarChar(50)
+
+  mon_the_vi MonTheVi[]
+
+  @@map("the_vi")
+}
+
+model MonTheVi {
+  ma_mon    Int
+  ma_the_vi Int
+
+  mon    Mon   @relation(fields: [ma_mon], references: [ma_mon], onDelete: Cascade)
+  the_vi TheVi @relation(fields: [ma_the_vi], references: [ma_the_vi], onDelete: Restrict)
+
+  @@id([ma_mon, ma_the_vi])
+  @@map("mon_the_vi")
+}
+
+// ============================================================================
+// 4.2.7 Bảng DANH_MUC
+// ============================================================================
+
+model DanhMuc {
+  ma_danh_muc Int     @id @default(autoincrement())
+  ten_viet    String  @db.VarChar(100)
+  ten_anh     String? @db.VarChar(100)
+
+  mon Mon[]
+
+  @@map("danh_muc")
+}
+
+// ============================================================================
+// 4.2.8 Bảng HOA_DON
+// Ràng buộc bổ sung (migration.sql):
+//   CHECK (tong_tien >= 0)
+//   Partial unique index trên ma_phien WHERE trang_thai = 'Chờ thanh toán'
+// ============================================================================
+
+model HoaDon {
+  ma_hoa_don                 Int             @id @default(autoincrement())
+  ma_phien                   Int
+  ma_tai_khoan_nhan_tien     Int?
+  tong_tien                  Decimal         @db.Decimal(15, 0)
+  hinh_thuc_khach_chon       HinhThucTt?
+  hinh_thuc_tt               HinhThucTt?
+  trang_thai                 TrangThaiHoaDon @default(CHO_THANH_TOAN)
+  thoi_gian                  DateTime        @default(now()) @db.Timestamp()
+  nguoi_xac_nhan             Int?
+  da_bao_da_chuyen_khoan     Boolean         @default(false)
+  thoi_gian_bao_chuyen_khoan DateTime?       @db.Timestamp()
+  thoi_gian_xac_nhan         DateTime?       @db.Timestamp()
+  snapshot_ngan_hang         String?         @db.VarChar(100)
+  snapshot_so_tai_khoan      String?         @db.VarChar(50)
+  snapshot_ten_chu           String?         @db.VarChar(100)
+
+  phien               Phien             @relation(fields: [ma_phien], references: [ma_phien], onDelete: Restrict)
+  tai_khoan_nhan_tien TaiKhoanNhanTien? @relation(fields: [ma_tai_khoan_nhan_tien], references: [ma_tai_khoan], onDelete: SetNull)
+  nhan_vien_xac_nhan  TaiKhoanNhanVien? @relation("NguoiXacNhanHoaDon", fields: [nguoi_xac_nhan], references: [ma_tai_khoan], onDelete: SetNull)
+
+  @@map("hoa_don")
+}
+
+// ============================================================================
+// 4.2.9 Bảng TAI_KHOAN_NHAN_VIEN
+// ============================================================================
+
+model TaiKhoanNhanVien {
+  ma_tai_khoan        Int         @id @default(autoincrement())
+  ten_dang_nhap       String      @unique @db.VarChar(50)
+  mat_khau_bam        String      @db.VarChar(255)
+  ho_ten              String      @db.VarChar(100)
+  vai_tro             VaiTroNv
+  trang_thai          TrangThaiTk @default(MO)
+  so_lan_sai_mat_khau Int         @default(0)
+  can_doi_mat_khau    Boolean     @default(false)
+  khoa_den            DateTime?   @db.Timestamp()
+
+  phien_dang_nhap     PhienDangNhap[]
+  mon_da_huy          MonTrongDon[]   @relation("NguoiHuyMon")
+  hoa_don_da_xac_nhan HoaDon[]        @relation("NguoiXacNhanHoaDon")
+
+  @@map("tai_khoan_nhan_vien")
+}
+
+// ============================================================================
+// 4.2.10 Bảng PHIEN_DANG_NHAP
+// ============================================================================
+
+model PhienDangNhap {
+  ma_session               String   @id @db.VarChar(64)
+  ma_tai_khoan             Int
+  thoi_gian_dang_nhap      DateTime @default(now()) @db.Timestamp()
+  thoi_gian_cuoi_thao_tac  DateTime @default(now()) @db.Timestamp()
+  thoi_gian_het_han        DateTime @db.Timestamp()
+
+  tai_khoan_nhan_vien TaiKhoanNhanVien @relation(fields: [ma_tai_khoan], references: [ma_tai_khoan], onDelete: Cascade)
+
+  @@index([ma_tai_khoan], map: "idx_phien_dang_nhap_tai_khoan")
+  @@map("phien_dang_nhap")
+}
+
+// ============================================================================
+// 4.2.11 Bảng TAI_KHOAN_NHAN_TIEN
+// ============================================================================
+
+model TaiKhoanNhanTien {
+  ma_tai_khoan      Int    @id @default(autoincrement())
+  ngan_hang         String @db.VarChar(100)
+  so_tai_khoan      String @db.VarChar(50)
+  ten_chu_tai_khoan String @db.VarChar(100)
+
+  hoa_don HoaDon[]
+
+  @@map("tai_khoan_nhan_tien")
+}
+
+// ============================================================================
+// 4.2.12 Bảng THIET_BI
+// Ràng buộc bổ sung (migration.sql):
+//   CHECK (ngon_ngu IN ('vi', 'en'))
+// ============================================================================
+
+model ThietBi {
+  device_token  String    @id @db.VarChar(100)
+  ngon_ngu      String    @default("vi") @db.VarChar(2)
+  so_lan_sai_ma Int       @default(0)
+  khoa_den      DateTime? @db.Timestamp()
+  tao_luc       DateTime  @default(now()) @db.Timestamp()
+
+  don         Don[]
+  phien_token PhienToken[]
+  luot_hoi_ai LuotHoiAi[]
+
+  @@map("thiet_bi")
+}
+
+// ============================================================================
+// 4.2.13 Bảng PHIEN_TOKEN
+// Ràng buộc bổ sung (migration.sql):
+//   Partial unique index trên (device_token, ma_phien) WHERE con_hieu_luc = TRUE
+// ============================================================================
+
+model PhienToken {
+  ma_token      Int      @id @default(autoincrement())
+  device_token  String   @db.VarChar(100)
+  ma_phien      Int
+  thoi_gian_cap DateTime @default(now()) @db.Timestamp()
+  con_hieu_luc  Boolean  @default(true)
+
+  thiet_bi ThietBi @relation(fields: [device_token], references: [device_token], onDelete: Cascade)
+  phien    Phien   @relation(fields: [ma_phien], references: [ma_phien], onDelete: Cascade)
+
+  @@map("phien_token")
+}
+
+// ============================================================================
+// 4.2.14 Bảng LUOT_HOI_AI
+// ============================================================================
+
+model LuotHoiAi {
+  ma_luot      Int      @id @default(autoincrement())
+  device_token String   @db.VarChar(100)
+  thoi_gian    DateTime @default(now()) @db.Timestamp()
+
+  thiet_bi ThietBi @relation(fields: [device_token], references: [device_token], onDelete: Cascade)
+
+  @@index([device_token, thoi_gian], map: "idx_luot_hoi_ai_device_time")
+  @@map("luot_hoi_ai")
+}
