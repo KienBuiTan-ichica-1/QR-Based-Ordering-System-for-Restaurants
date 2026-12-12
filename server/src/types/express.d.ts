@@ -27,6 +27,8 @@ declare global {
       staff?: StaffUser;
       deviceToken?: string;
       customerSession?: CustomerSessionContext;
+      /** Phần B (B-02): ngôn ngữ đã lưu của thiết bị (cột THIET_BI.ngon_ngu). */
+      ngonNguDaLuu?: 'vi' | 'en';
     }
   }
 }

@@ -4,7 +4,15 @@ import { getHomeRouteForRole, useAuth, type StaffRole } from './contexts/auth-co
 import { CashierTableDetailPage } from './pages/bep-thu-ngan/CashierTableDetailPage';
 import { CashierTablesPage } from './pages/bep-thu-ngan/CashierTablesPage';
 import { KitchenPage } from './pages/bep-thu-ngan/KitchenPage';
-import { CustomerPlaceholderPage } from './pages/khach/CustomerPlaceholderPage';
+import { KhachLayout } from './pages/khach/KhachLayout';
+import { KhachThuNghiemPage } from './pages/khach/KhachThuNghiemPage';
+import { M01ThucDonPage } from './pages/khach/M01ThucDonPage';
+import { M02NhapMaPage } from './pages/khach/M02NhapMaPage';
+import { M03GioHangPage } from './pages/khach/M03GioHangPage';
+import { M04GoiYMonPage } from './pages/khach/M04GoiYMonPage';
+import { M05HoiDapPage } from './pages/khach/M05HoiDapPage';
+import { M06DonCuaBanPage } from './pages/khach/M06DonCuaBanPage';
+import { M07ThanhToanPage } from './pages/khach/M07ThanhToanPage';
 import { LoginPage } from './pages/quan-ly/LoginPage';
 import { MenuManagementPage } from './pages/quan-ly/MenuManagementPage';
 import { StaffManagementPage } from './pages/quan-ly/StaffManagementPage';
@@ -43,7 +51,17 @@ export function App() {
   return (
     <Routes>
       {/* Phía khách — Người B (M01–M07) */}
-      <Route path="/ban/:maQr" element={<CustomerPlaceholderPage />} />
+      <Route path="/ban/:maQr" element={<KhachLayout />}>
+        <Route index element={<M01ThucDonPage />} />
+        <Route path="nhap-ma" element={<M02NhapMaPage />} />
+        <Route path="gio-hang" element={<M03GioHangPage />} />
+        <Route path="goi-y" element={<M04GoiYMonPage />} />
+        <Route path="hoi-dap/:maMon" element={<M05HoiDapPage />} />
+        <Route path="don" element={<M06DonCuaBanPage />} />
+        <Route path="thanh-toan/:maHoaDon" element={<M07ThanhToanPage />} />
+      </Route>
+      {/* Trang thử nghiệm thay cho việc quét QR (chỉ khi phát triển) */}
+      {import.meta.env.DEV && <Route path="/thu-khach" element={<KhachThuNghiemPage />} />}
       <Route path="/" element={<Navigate to="/dang-nhap" replace />} />
 
       {/* Đăng nhập chung cho nhân viên — Người C (M13) */}

@@ -24,6 +24,19 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v === 'true'),
+
+  // --- Phần B: AI (B-08, B-10) ---
+  // gia = AI giả (miễn phí, để phát triển và test) | claude = gọi Claude thật.
+  // Giá trị khác (vd 'openai' trong .env cũ) → dùng AI giả và ghi cảnh báo, không làm server dừng.
+  AI_PROVIDER: z.string().default('gia'),
+  // Key CHỈ nằm ở server (N3). Bỏ trống thì SDK tự đọc biến ANTHROPIC_API_KEY.
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().optional(),
+  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(10000), // F8
+  // Chế độ AI giả để thử tình huống xấu: binh-thuong | du-lieu-bay | loi | cham
+  AI_GIA_CHE_DO: z.enum(['binh-thuong', 'du-lieu-bay', 'loi', 'cham']).default('binh-thuong'),
+  AI_RATE_LIMIT_PER_24H: z.coerce.number().int().positive().default(20), // F9: lượt / thiết bị / 24 giờ
+  AI_LUOT_MOI_IP: z.coerce.number().int().positive().default(60), // chặn xoá cookie để lấy lượt mới
 });
 
 const parsed = envSchema.safeParse(process.env);
