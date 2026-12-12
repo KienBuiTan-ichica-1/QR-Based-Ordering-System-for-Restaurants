@@ -1,10 +1,16 @@
 import { Router } from 'express';
+import { requireCustomerSession, verifyCustomerOrigin } from '../../middlewares/customerAuth';
+import { donController } from './don.controller';
 
 /**
- * Module của Người A: Gửi đơn và xem đơn (A-03).
+ * Module của Người A: Gửi đơn (A-03, B3–B5).
+ * Bắt buộc kiểm tra Origin (N3), PHIEN_TOKEN còn hiệu lực và phiên phải ở trạng thái 'Đang phục vụ'.
  */
 export const donRouter = Router();
 
-donRouter.all('*', (_req, res) => {
-  res.status(501).json({ code: 'NOT_IMPLEMENTED', message: 'A-03: Module đơn chưa cài đặt.' });
-});
+donRouter.post(
+  '/',
+  verifyCustomerOrigin,
+  requireCustomerSession(['Đang phục vụ']),
+  (req, res, next) => void donController.createOrder(req, res, next),
+);
