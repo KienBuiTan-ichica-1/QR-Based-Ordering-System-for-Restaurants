@@ -11,10 +11,22 @@ export interface StaffUser {
   ma_session: string;
 }
 
+export type PhienStatus = 'Đang phục vụ' | 'Đã chốt' | 'Đã đóng';
+
+export interface CustomerSessionContext {
+  device_token: string;
+  ma_phien: number;
+  ma_ban: number;
+  ten_ban: string;
+  trang_thai: PhienStatus;
+}
+
 declare global {
   namespace Express {
     interface Request {
       staff?: StaffUser;
+      deviceToken?: string;
+      customerSession?: CustomerSessionContext;
     }
   }
 }
