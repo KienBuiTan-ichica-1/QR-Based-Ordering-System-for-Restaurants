@@ -9,7 +9,7 @@ import { authRouter } from './modules/auth/auth.routes';
 import { banPhienRouter } from './modules/ban-phien/ban-phien.routes';
 import { bepRouter } from './modules/bep/bep.routes';
 import { donRouter } from './modules/don/don.routes';
-import { hoaDonRouter } from './modules/hoa-don/hoa-don.routes';
+import { hoaDonPhienBanRouter, hoaDonRouter } from './modules/hoa-don/hoa-don.routes';
 import { menuRouter } from './modules/menu/menu.routes';
 import { DISH_UPLOAD_DIR } from './modules/quan-ly/upload';
 import { quanLyRouter } from './modules/quan-ly/quan-ly.routes';
@@ -45,6 +45,7 @@ export function createApp() {
 
   // --- Phần A (Bàn/Phiên, Đơn, Bếp, Hoá đơn — router riêng tránh conflict) ---
   app.use('/api', banPhienRouter);
+  app.use('/api', hoaDonPhienBanRouter);
   app.use('/api/don', donRouter);
   app.use('/api/bep', bepRouter);
   app.use('/api/hoa-don', hoaDonRouter);
