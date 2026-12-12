@@ -19,6 +19,7 @@ const envSchema = z.object({
   SESSION_IDLE_HOURS: z.coerce.number().positive().default(8),
   LOGIN_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().positive().default(5),
+  ORDER_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(5),
   COOKIE_SECURE: z
     .string()
     .optional()
