@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { getHomeRouteForRole, useAuth, type StaffRole } from './contexts/auth-context';
-import { CashierPlaceholderPage } from './pages/bep-thu-ngan/CashierPlaceholderPage';
+import { CashierTableDetailPage } from './pages/bep-thu-ngan/CashierTableDetailPage';
+import { CashierTablesPage } from './pages/bep-thu-ngan/CashierTablesPage';
 import { KitchenPage } from './pages/bep-thu-ngan/KitchenPage';
 import { CustomerPlaceholderPage } from './pages/khach/CustomerPlaceholderPage';
 import { LoginPage } from './pages/quan-ly/LoginPage';
@@ -61,7 +62,15 @@ export function App() {
         path="/thu-ngan"
         element={
           <ProtectedStaffRoute allowedRole="thu ngân">
-            <CashierPlaceholderPage />
+            <CashierTablesPage />
+          </ProtectedStaffRoute>
+        }
+      />
+      <Route
+        path="/thu-ngan/ban/:id"
+        element={
+          <ProtectedStaffRoute allowedRole="thu ngân">
+            <CashierTableDetailPage />
           </ProtectedStaffRoute>
         }
       />
